@@ -28,6 +28,7 @@ no file, or it leaves a key out, use the built-in default:
 | `license` | GitHub license key (`mit`, `apache-2.0`, `mpl-2.0`, `lgpl-3.0`, `gpl-3.0`, `agpl-3.0`) | `mit` |
 | `visibility` | `private` or `public`, for a repo going on GitHub | `private` |
 | `[[owner]]` | One table per owner, in the order to offer them; the first is the default. `name` (GitHub account or organization), `folder` (where its repos live, with `{name}` for the repo's name, `~` allowed), `branch` (its default branch) | The account `gh` is logged in as (`gh api user -q .login`) first, then its organizations (`gh api user/orgs -q '.[].login'`), each with folder `<current directory>/{name}` and branch `main` |
+| `[supports]` | The oldest language or platform version new repos support, one key per language (`python`, `node`, `go`, `rust`, `swift`, `macos`, …): a floor such as `">=3.11"`, or `"maintained"` (every release its maintainers still support) or `"latest"` (the current release only). See **Supported versions** | `"maintained"` for every language |
 | `local-systems` | The systems (`linux`, `macos`, `windows`) the user runs the check command on before every push, so the check matrix (§3.2) can leave them to local runs | None: every job runs on GitHub |
 | `[logo]` | The logo style: `font`, `size`, `tile`, `light-border`, `dark-border`, `light-text`, `dark-text`, `palette` | `scripts/make_logo.py`'s built-in style (§2.5) |
 
@@ -97,6 +98,9 @@ user's request already settled.
 - **Stack**, in enough detail for a bare init: language and version, kind of
   project (library, CLI, web service, app), framework, and package manager.
   Recommend the ecosystem's current standard where the user has no preference.
+- **Supported versions,** for anything that will be installed or built by
+  others (a library, a CLI, an app): below, leading with `[supports]`. An
+  app or service deployed on one runtime the repo pins needs no range.
 - **License**, below, leading with `license`.
 - **Copyright holder** for the license, from `copyright`, confirmed.
 - **Logo:** what the icon should show; a picture of what the project is or
@@ -135,6 +139,29 @@ user's request already settled.
     container registry, nowhere yet).
   - With the roadmap: the area labels that divide the project (for example
     `cli`, `ui`, `docs`, `release`).
+
+### Supported versions
+
+The range decides what the code may use and who can run it, and it is the
+range the check matrix (§3.2) tests, so settle it with the user rather than
+copying whatever the init tool wrote. Explain the two ends, then ask for each:
+
+- **Oldest.** Look up the language's release schedule for the versions its
+  maintainers still support, and the version the init tool wrote. Recommend
+  the configured `[supports]` floor, or with `"maintained"` (the default) the
+  oldest version still maintained; with `"latest"`, the current release.
+  Offer one older version (more users, fewer language features, and an
+  extra end to test) and the current release only (the simplest matrix).
+  For a platform target (an Apple deployment target, a Windows SDK, an
+  Android API level), ask the same way, from which systems the project's
+  users run.
+- **Newest.** The current stable release, always, with no upper bound unless
+  a dependency forces one; say so rather than asking. A cap goes in the
+  registry's `supports` with its reason.
+
+Write the range where the ecosystem reads it (`requires-python`, `engines`,
+`go.mod`'s `go` line, `rust-version`, `Package.swift`'s tools version and
+`platforms`), and into `[repokit.ci]`'s `supports`.
 
 ### Choosing a license
 
@@ -349,7 +376,7 @@ must not be green when the run's conclusion is `failure`.
 
 #### The check matrix
 
-Which systems and language versions the check command runs on is the repo's
+Which systems and versions the check command runs on is the repo's
 decision, recorded in the stamp's `[repokit.ci]` table (see
 `templates/repokit.toml`), and the jobs in `ci.yml` are written from it.
 Settle it from the project's facts, not from what is possible: every extra
@@ -357,14 +384,30 @@ job is minutes of runner time and one more runner to wait for, and macOS and
 Windows runners are the slowest to be assigned and the most expensive. Start
 from the smallest matrix and add a job only for a reason the repo can name:
 
-- **One Linux job** runs the check command. It checks the version the repo
-  pins, or, for a library or tool that supports a range, the **oldest and
-  newest** supported versions. A version in between gets checked only when
-  the code has a path of its own for it.
+- **One job on the primary system** runs the check command. The primary
+  system is where the checks can run at all, and among those the cheapest:
+  - **Linux** for code that runs anywhere: most Python, Node, Go and Rust
+    libraries, CLIs, TUIs and services.
+  - **macOS** for code that needs Apple's SDKs or Xcode: a Swift app or
+    package that imports Apple frameworks, an Xcode project, a macOS-only
+    tool. A Swift package that also builds on Linux can still start there.
+  - **Windows** for code that needs Windows: .NET desktop, Win32, a
+    PowerShell module using Windows APIs, an installer.
+
+  It checks the version the repo pins, or, for a project that supports a
+  range (**Supported versions**), the **oldest and newest**. A version in
+  between gets checked only when the code has a path of its own for it. The
+  axis is whatever the range is over: the language version, or the
+  toolchain and deployment target (an Xcode version, a .NET SDK) where that
+  is what varies.
 - **Another system** gets one job, on one version (the newest), and only
-  when the project ships there or behaves differently there (file watching,
-  paths, a native build). Supporting a range of versions is not a reason to
-  repeat the range on every system: version differences show up on Linux.
+  when the project ships there and behaves differently there (file watching,
+  paths, line endings, a native build, a system API). Supporting a range of
+  versions is not a reason to repeat the range on every system: version
+  differences show up on the primary system. Where a cross-compile proves
+  enough (`GOOS=windows go vet ./...`, `cargo check --target …`), make it a
+  step in the primary job instead of a job on another runner, and run a
+  native job only when the tests touch the system's behavior.
 - **Local runs count.** A system in the user's `local-systems` is checked
   before every push, so suggest `where = "local"` for it unless there is a
   reason to run it on GitHub too (outside contributors, whose changes only CI

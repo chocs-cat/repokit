@@ -240,20 +240,29 @@ proposal, not a decision.
    waits for a runner, which jobs were cancelled, and which job ever failed
    alone, with nothing else in the run failing. A job that failed alone has
    caught something the others don't; name what.
-2. **Propose the registry.** With no `[repokit.ci]`, adopt the matrix: one
+2. **Settle the range.** Read the supported versions from the package
+   metadata and the registry's `supports`. If there is none, or its oldest
+   version is past the end of its maintainers' support, or it disagrees with
+   what CI tests, ask as setup's **Supported versions** does, leading with
+   the user's `[supports]`. A change to the floor goes into the package
+   metadata in the same pull request only if the user agrees: it drops
+   users, and the repo's own workflow may own that file.
+3. **Propose the registry.** With no `[repokit.ci]`, adopt the matrix: one
    `[[repokit.ci.job]]` per system, its versions, `where = "github"`, and the
    reason from what step 1 found or what AGENTS.md, CONTRIBUTING.md or the
-   decision log says, left empty where nothing does. With a registry, start
-   from it, and read any difference in `ci.yml` as a proposed change.
-3. **Push toward the default.** For each job past setup's smallest matrix,
-   ask whether it stays, with the trim recommended unless it has a reason
-   that holds: a version range repeated on a second system, a system with no
-   reason, and a system in the user's `local-systems` are the usual cuts. A
+   decision log says, left empty where nothing does. Name the primary
+   system as setup's §3.2 defines it; it is the first job. With a registry,
+   start from it, and read any difference in `ci.yml` as a proposed change.
+4. **Push toward the default.** For each job past setup's smallest matrix
+   (one job on the primary system, which is not always Linux), ask whether
+   it stays, with the trim recommended unless it has a reason that holds: a
+   version range repeated on a second system, a native job a cross-compile
+   step could replace, a system with no reason, and a system in the user's `local-systems` are the usual cuts. A
    job that failed alone in step 1 has a reason; say so, and suggest keeping
    one job for that system rather than all of them. Show the jobs per run now
    and after the trim. The user decides: a job kept gets the reason they
    give, which the registry records.
-4. **Write it.** The registry into the stamp, then `ci.yml` from it as
+5. **Write it.** The registry into the stamp, then `ci.yml` from it as
    setup's §3.2 says (the gate when there is more than one job, and proving
    it can fail when the gate changes), and any line in AGENTS.md or
    CONTRIBUTING.md that describes the matrix. If a required check's name

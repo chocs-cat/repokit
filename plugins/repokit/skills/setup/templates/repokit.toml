@@ -31,11 +31,14 @@ pieces = [<pieces>]
 # update runs ask whether it still holds.
 #
 # [repokit.ci]
-# supports = "<the language versions the project supports, e.g. >=3.11>"
+# supports = "<the supported range, e.g. python >=3.11, or swift >=6.0, macos >=14>"
 #
 # [[repokit.ci.job]]
 # name = "check"           # the job in ci.yml; `check` runs the check command
 # system = "linux"           # linux, macos or windows
-# versions = ["<version>"]   # the language versions this job checks
+# versions = ["<version>"]   # the versions this job checks: the language's,
+#                           # or the toolchain's where that is what varies
+# runner = "<label>"        # only to pin an image (macos-15 for its Xcode);
+#                           # otherwise the system's -latest runner
 # where = "github"           # github, local (before each push) or both
 # reason = ""                # why it exists; empty only for the first job
