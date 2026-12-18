@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/johnfoland/repokit/compare/v0.2.0...v0.3.0) (2026-12-18)
+
+
+### Features
+
+* add a dependabot skill that merges or fixes Dependabot pull requests ([#7](https://github.com/johnfoland/repokit/issues/7)) ([8503957](https://github.com/johnfoland/repokit/commit/8503957876aeb4151b4b5fb86d172e32551a591f))
+
 ## [0.2.0](https://github.com/johnfoland/repokit/compare/v0.1.0...v0.2.0) (2026-12-18)
 
 
