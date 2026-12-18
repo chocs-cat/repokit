@@ -4,8 +4,9 @@
 </picture>
 
 Create repositories and keep them up to standard with Claude Code and Codex.
-repokit is a plugin of three agent skills: one sets up a new repo, one brings
-existing repos up to date as repokit changes, and one keeps your settings.
+repokit is a plugin of four agent skills: one sets up a new repo, one brings
+existing repos up to date as repokit changes, one clears a repo's Dependabot
+pull requests, and one keeps your settings.
 
 A new repo starts small: git on your default branch, the stack's own bare
 init, a `.gitignore`, a license, a README headed by a generated light/dark
@@ -49,6 +50,7 @@ them, if installed.
 |---|---|---|---|
 | `setup` | `/repokit:setup` | `$repokit:setup` | Create a repo, or set up a local folder: the interview, the base, the pieces you pick, and GitHub if you want it there now |
 | `update` | `/repokit:update` | `$repokit:update` | Bring an existing repo up to date, add one piece ("add Dependabot"), apply one migration, revisit what you declined, put a local repo on GitHub, or take a private repo public |
+| `dependabot` | `/repokit:dependabot` | `$repokit:dependabot` | Merge a repo's open Dependabot pull requests once their checks pass: rebase what's behind, re-run what failed by chance, fix the code an update breaks, and report what still needs you |
 | `config` | `/repokit:config` | `$repokit:config` | Create or change your settings |
 
 You rarely need the names: asking your agent to "start a new repo for a CLI
