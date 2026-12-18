@@ -33,6 +33,19 @@ interviews, their wording) does not. Entries are named by plain number
 - **Detect:** how to tell whether a repo already has it.
 - **Apply:** how to bring an existing repo up to it.
 
+## 6: the check matrix is decided in the stamp, and kept small
+
+- **Area:** `ci`
+- **Requires:** 2
+- **Detect:** the stamp has a `[repokit.ci]` table, and the jobs in
+  `.github/workflows/ci.yml` run what it lists on GitHub, no more.
+- **Apply:** the update skill's §8: read the matrix CI runs and its recent
+  runs, adopt it into `[repokit.ci]` with a reason for each job past the
+  first, propose trimming it to setup's smallest matrix (§3.2, **The check
+  matrix**), and write `ci.yml` and AGENTS.md's CI line from the registry. A
+  matrix that keeps more than one job gets migration 4's gate. Declining this
+  keeps the matrix as it is, unrecorded.
+
 ## 5: the stamp follows the Stamp convention, as `.agents/repokit.toml`
 
 - **Area:** `base`

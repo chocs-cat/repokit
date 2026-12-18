@@ -28,6 +28,7 @@ no file, or it leaves a key out, use the built-in default:
 | `license` | GitHub license key (`mit`, `apache-2.0`, `mpl-2.0`, `lgpl-3.0`, `gpl-3.0`, `agpl-3.0`) | `mit` |
 | `visibility` | `private` or `public`, for a repo going on GitHub | `private` |
 | `[[owner]]` | One table per owner, in the order to offer them; the first is the default. `name` (GitHub account or organization), `folder` (where its repos live, with `{name}` for the repo's name, `~` allowed), `branch` (its default branch) | The account `gh` is logged in as (`gh api user -q .login`) first, then its organizations (`gh api user/orgs -q '.[].login'`), each with folder `<current directory>/{name}` and branch `main` |
+| `local-systems` | The systems (`linux`, `macos`, `windows`) the user runs the check command on before every push, so the check matrix (§3.2) can leave them to local runs | None: every job runs on GitHub |
 | `[logo]` | The logo style: `font`, `size`, `tile`, `light-border`, `dark-border`, `light-text`, `dark-text`, `palette` | `scripts/make_logo.py`'s built-in style (§2.5) |
 
 Remember whether the config file existed: when it didn't, the hand-off (§5)
@@ -125,6 +126,9 @@ user's request already settled.
     runner, recommending the ecosystem's current standard.
   - CI runs the check command, so CI without it means adding the check
     command too, or dropping CI: ask which.
+  - With CI: the systems the project ships on or runs on, and the language
+    versions it supports, to settle the check matrix (§3.2). Recommend the
+    smallest matrix the answers allow.
   - With CI and a repo going on GitHub now: **protect the default branch**
     (§4.4), yes or no.
   - With release-please: where releases go (PyPI, npm, crates.io, a
@@ -343,6 +347,52 @@ NEEDS='{"changes":{"result":"success","outputs":{"code":"true"}},"lint":{"result
 Once the pull request is open, read its CI run as well: the required check
 must not be green when the run's conclusion is `failure`.
 
+#### The check matrix
+
+Which systems and language versions the check command runs on is the repo's
+decision, recorded in the stamp's `[repokit.ci]` table (see
+`templates/repokit.toml`), and the jobs in `ci.yml` are written from it.
+Settle it from the project's facts, not from what is possible: every extra
+job is minutes of runner time and one more runner to wait for, and macOS and
+Windows runners are the slowest to be assigned and the most expensive. Start
+from the smallest matrix and add a job only for a reason the repo can name:
+
+- **One Linux job** runs the check command. It checks the version the repo
+  pins, or, for a library or tool that supports a range, the **oldest and
+  newest** supported versions. A version in between gets checked only when
+  the code has a path of its own for it.
+- **Another system** gets one job, on one version (the newest), and only
+  when the project ships there or behaves differently there (file watching,
+  paths, a native build). Supporting a range of versions is not a reason to
+  repeat the range on every system: version differences show up on Linux.
+- **Local runs count.** A system in the user's `local-systems` is checked
+  before every push, so suggest `where = "local"` for it unless there is a
+  reason to run it on GitHub too (outside contributors, whose changes only CI
+  sees; a difference that has bitten before). A local job is recorded, not
+  run by CI.
+- **Every job past the first** has a one-line `reason` in the registry,
+  specific enough to check later ("the watcher uses FSEvents on macOS"), not
+  "coverage" or "to be safe".
+
+Show the user the matrix with its job count, and what each extra job costs
+in jobs per run, and write it into the stamp. Then write `ci.yml` from it:
+
+- One job checking one version on one system: the template's `check` job as
+  it is, with its `runs-on` and toolchain version from the registry.
+- Anything more: a `strategy.matrix` on `check` with one `include` entry per
+  system and version the registry runs on GitHub (`where` is `github` or
+  `both`), `fail-fast: false`, and the gate job, since matrix jobs report
+  under their own names. Separate jobs (a package build) are listed in the
+  registry the same way, by `name`, and get their own job.
+- A comment above the matrix saying it is written from `[repokit.ci]` in
+  `.agents/repokit.toml`, and that a change goes there first.
+
+Add a line to AGENTS.md's *Workflow* section naming what CI runs and where
+the matrix is decided: "CI runs `<check command>` on `<the GitHub jobs>`;
+change the matrix in `[repokit.ci]` in `.agents/repokit.toml`, and keep it
+small: a job needs a reason there." Where AGENTS.md or CONTRIBUTING.md
+describes the matrix, describe it from the registry.
+
 ### 3.3 Dependabot
 
 Copy `templates/dependabot.yml` into `.github/dependabot.yml`, with the
@@ -398,7 +448,8 @@ go-ahead to create them.
 Write `.agents/repokit.toml` from `templates/repokit.toml`: `source` as
 `<skill-dir>/../update/MIGRATIONS.md`'s front matter gives it, `level` as
 that file's newest entry number, the pieces chosen (including `protection`
-if the user chose it), and empty `deferred`, `[declined]` and
+if the user chose it), the check matrix as `[repokit.ci]` with CI (§3.2), and
+empty `deferred`, `[declined]` and
 `[repokit.declined]`; the pieces offered and not chosen are not declined,
 only not wanted yet. Run the check command, if there is one, on the finished
 tree, then commit (a Conventional Commit with release-please, e.g.

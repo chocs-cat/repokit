@@ -23,3 +23,19 @@ pieces = [<pieces>]
 
 # Pieces (by name) the owner turned down, with the reason.
 [repokit.declined]
+
+# The check matrix, only with the `ci` piece: every place the check command
+# runs. This table is the source of truth; repokit writes the jobs in
+# .github/workflows/ci.yml from it and puts back a matrix edited there by
+# hand. Keep it small: each job past the first needs a reason, and later
+# update runs ask whether it still holds.
+#
+# [repokit.ci]
+# supports = "<the language versions the project supports, e.g. >=3.11>"
+#
+# [[repokit.ci.job]]
+# name = "check"           # the job in ci.yml; `check` runs the check command
+# system = "linux"           # linux, macos or windows
+# versions = ["<version>"]   # the language versions this job checks
+# where = "github"           # github, local (before each push) or both
+# reason = ""                # why it exists; empty only for the first job

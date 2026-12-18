@@ -66,6 +66,7 @@ optional:
 copyright = "Ada Lovelace"
 license = "mit"
 visibility = "private"
+local-systems = ["macos"]
 
 [[owner]]
 name = "ada"
@@ -93,6 +94,7 @@ palette = ["#3fb950", "#d29922", "#39c5cf", "#a371f7", "#e3a15c", "#c9813d"]
 | `copyright` | The copyright holder in new LICENSE files | The name on your GitHub profile, else `git config user.name`, confirmed each time |
 | `license` | The default license, as a GitHub license key (`mit`, `apache-2.0`, `mpl-2.0`, `lgpl-3.0`, `gpl-3.0`, `agpl-3.0`) | `mit` |
 | `visibility` | The default for a repo going on GitHub: `private` or `public` | `private` |
+| `local-systems` | The systems (`linux`, `macos`, `windows`) you run the check command on before every push. A repo's check matrix leaves them to your local runs unless it has a reason to run them on GitHub too | None: every job runs on GitHub |
 | `[[owner]]` | The accounts and organizations you create repos under, in the order to offer them (the first is the default; you are asked every time). `name` is the account, `folder` where its repos live (`{name}` is the repo's name), `branch` the default branch of its new repos | Your `gh` account, then its organizations, each with folder `<current directory>/{name}` and branch `main` |
 | `[logo] font` | The wordmark's font: an installed font's name, looked up on each machine, or a path to a font file | The bundled IBM Plex Mono SemiBold |
 | `[logo] size` | The wordmark's size in px | `64` |

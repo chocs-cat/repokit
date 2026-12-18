@@ -1,6 +1,6 @@
 ---
 name: config
-description: Create or change the user's repokit settings in ~/.config/repokit/config.toml (or under $XDG_CONFIG_HOME) - the GitHub owners they create repos under with each one's local folder and default branch, the copyright holder, the default license and visibility, and the logo style (font, chosen from the bundled IBM Plex Mono or the fonts installed on this machine, with previews; tile, border and text colors; palette). Use when the user wants to set up repokit for the first time, change their repokit config or defaults, add or remove an owner or organization, change where repos are created or which branch they start on, change the default license, copyright holder or visibility, or change the logo font or colors; and when repokit's setup skill offers to save a run's answers.
+description: Create or change the user's repokit settings in ~/.config/repokit/config.toml (or under $XDG_CONFIG_HOME) - the GitHub owners they create repos under with each one's local folder and default branch, the copyright holder, the default license and visibility, the systems they check locally before pushing, and the logo style (font, chosen from the bundled IBM Plex Mono or the fonts installed on this machine, with previews; tile, border and text colors; palette). Use when the user wants to set up repokit for the first time, change their repokit config or defaults, add or remove an owner or organization, change where repos are created or which branch they start on, change the default license, copyright holder or visibility, or change the logo font or colors; and when repokit's setup skill offers to save a run's answers.
 ---
 
 # Configure repokit
@@ -25,6 +25,8 @@ the built-in default in setup's **Settings** table.
 copyright = "Ada Lovelace"   # the copyright holder in new LICENSE files
 license = "mit"              # a GitHub license key: mit, apache-2.0, mpl-2.0, lgpl-3.0, gpl-3.0, agpl-3.0
 visibility = "private"       # private or public: the default for a repo going on GitHub
+local-systems = ["macos"]    # systems you run the check command on before every push:
+                             # linux, macos, windows; CI can leave these to you
 
 # The GitHub accounts and organizations repos are created under, in the order
 # to offer them; the first is the default. setup asks every time.
@@ -79,6 +81,11 @@ current value.
   repos live (look for git repos under `~/Code`, `~/src`, `~/projects` or
   wherever they say).
 - **Copyright holder,** **default license,** and **default visibility.**
+- **Local systems:** the systems the user runs the check command on before
+  every push, from `linux`, `macos` and `windows`, suggesting this machine's
+  (`uname -s`). setup and update leave a repo's checks on those systems to
+  local runs where nothing calls for running them on GitHub too, so CI runs
+  fewer jobs. None is a fine answer: then every job runs on GitHub.
 - **Logo font:** the bundled IBM Plex Mono SemiBold (Recommended), two or
   three installed fixed-width fonts, and the free-text answer for any other
   installed font by name. Pick the installed candidates from
