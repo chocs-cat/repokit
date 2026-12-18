@@ -47,6 +47,21 @@ class CheckTest(unittest.TestCase):
         stamp.write_text(stamp.read_text().replace("johnfoland/repokit", "someone/else"))
         self.assertTrue(any("isn't MIGRATIONS.md's" in e for e in check.check(root)))
 
+    def test_ci_job_without_reason_fails(self):
+        root = self.copy()
+        stamp = root / ".agents/repokit.toml"
+        stamp.write_text(
+            stamp.read_text()
+            + '\n[[repokit.ci.job]]\nname = "check"\nsystem = "macos"\nversions = ["3.12"]\nwhere = "github"\nreason = ""\n'
+        )
+        self.assertTrue(any("needs a reason" in e for e in check.check(root)))
+
+    def test_ci_unknown_system_fails(self):
+        root = self.copy()
+        stamp = root / ".agents/repokit.toml"
+        stamp.write_text(stamp.read_text().replace('system = "linux"', 'system = "solaris"'))
+        self.assertTrue(any("isn't one of" in e for e in check.check(root)))
+
     def test_stale_example_fails(self):
         root = self.copy()
         (root / "docs/logo-dark.svg").write_text("<svg/>")

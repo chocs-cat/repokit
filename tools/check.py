@@ -19,6 +19,9 @@ run it. It needs only the standard library (Python 3.11+). It checks:
   down to 1; and every entry but a baseline 1 has **Detect** and **Apply**
   lines;
 - the stamp template and this repo's own stamp give the same `source`;
+- a stamp's check matrix (`[repokit.ci]`), where it has one, gives each job
+  a known system and `where`, at least one version, and a reason for every
+  job past the first;
 - the skill's example logo is the repo's own logo, byte for byte;
 - no shipped file names a skill from outside the plugin, or holds a personal
   path or an email address.
@@ -44,6 +47,8 @@ PERSONAL = re.compile(r"/Users/[A-Za-z]|/home/[A-Za-z]|~/Library/Fonts|[\w.+-]+@
 TEXT_SUFFIXES = {".md", ".json", ".toml", ".yml", ".yaml", ".py", ".svg", ".txt"}
 SHARED_SKILL = "setup"
 MIGRATIONS_SKILL = "update"
+CI_SYSTEMS = {"linux", "macos", "windows"}
+CI_WHERE = {"github", "local", "both"}
 LOGOS = ("light", "dark")
 
 
@@ -78,6 +83,30 @@ def stamp_source(path, errors):
     except (OSError, tomllib.TOMLDecodeError) as e:
         errors.append(f"{path}: can't read TOML: {e}")
         return None
+
+
+def check_ci_matrix(path, errors):
+    """Check a stamp's [repokit.ci] table, if it has one."""
+    try:
+        ci = tomllib.loads(path.read_text()).get("repokit", {}).get("ci")
+    except (OSError, tomllib.TOMLDecodeError):
+        return  # stamp_source reports an unreadable stamp
+    if ci is None:
+        return
+    jobs = ci.get("job") or []
+    if not jobs:
+        errors.append(f"{path}: [repokit.ci] lists no [[repokit.ci.job]]")
+    for i, job in enumerate(jobs, 1):
+        where = f"{path}: [repokit.ci] job {i} ({job.get('name', '?')})"
+        if job.get("system") not in CI_SYSTEMS:
+            errors.append(f"{where}: system {job.get('system')!r} isn't one of {sorted(CI_SYSTEMS)}")
+        if job.get("where") not in CI_WHERE:
+            errors.append(f"{where}: where {job.get('where')!r} isn't one of {sorted(CI_WHERE)}")
+        versions = job.get("versions")
+        if not isinstance(versions, list) or not versions:
+            errors.append(f"{where}: needs at least one version")
+        if i > 1 and not str(job.get("reason", "")).strip():
+            errors.append(f"{where}: a job past the first needs a reason")
 
 
 def check_migrations(path, plugin_name, errors):
@@ -213,6 +242,7 @@ def check(root):
             found = stamp_source(stamp, errors) if stamp.is_file() else None
             if found != source_url:
                 errors.append(f"{stamp}: source {found!r} isn't MIGRATIONS.md's {source_url!r}")
+        check_ci_matrix(root / ".agents" / f"{name}.toml", errors)
         for variant in LOGOS:
             example = shared / "examples" / f"{name}-{variant}.svg"
             logo = root / "docs" / f"logo-{variant}.svg"

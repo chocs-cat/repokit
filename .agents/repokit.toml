@@ -6,7 +6,7 @@ source = "https://github.com/johnfoland/repokit"
 
 # The highest entry in repokit's MIGRATIONS.md this repo has been reviewed
 # against.
-level = 5
+level = 6
 
 # Entries (by number) at or below `level` the owner put off. Later runs offer
 # them again.
@@ -23,3 +23,16 @@ pieces = ["check", "ci", "dependabot", "release-please", "roadmap", "protection"
 
 # Pieces (by name) the owner turned down, with the reason.
 [repokit.declined]
+
+# The check matrix: every place the check command runs. This table is the
+# source of truth; repokit writes the jobs in .github/workflows/ci.yml from
+# it. Keep it small: each job past the first needs a reason.
+[repokit.ci]
+supports = ">=3.11"
+
+[[repokit.ci.job]]
+name = "check"
+system = "linux"
+versions = ["3.12"]
+where = "github"
+reason = ""

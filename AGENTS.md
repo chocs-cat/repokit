@@ -24,9 +24,13 @@ holds `MIGRATIONS.md`.
   it is protected.
 - CI must pass before a merge; don't bypass a failing required check (no
   `gh pr merge --admin`).
+- CI runs `make check` on one Linux job. Change the matrix in `[repokit.ci]`
+  in `.agents/repokit.toml`, and keep it small: a job needs a reason there.
 - Keep README.md's configuration table in step with setup's **Settings**
   table, config's example file, and `make_logo.py`'s `STYLE`, in the same
   pull request.
+- Keep the check matrix's fields in step across `templates/repokit.toml`,
+  setup's **The check matrix**, the update skill's §8, and `tools/check.py`.
 
 ## Conventions
 

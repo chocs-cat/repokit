@@ -1,6 +1,6 @@
 ---
 name: update
-description: Bring an existing repository up to standard with repokit, or add one piece to it. Reads the repo's .agents/repokit.toml stamp (or the older .agents/repo-setup.toml), finds what changed in repokit since that level (its MIGRATIONS.md), which pieces are missing, and offers a new or redrawn logo, then interviews for what to apply and lands it in one pull request. Also adds one named piece (a license, a logo, CI, Dependabot, release-please, an Issues roadmap, branch protection, agent instructions), applies one named migration, reopens things declined earlier, puts a local repo on GitHub, and takes a private repo public. Hands a folder that isn't a repo yet to repokit's setup skill. Use whenever the user wants to update or upgrade a repo to the latest repokit, bring a repo up to standard or up to date, "add release-please", "track the roadmap in issues", "add a logo" or icon, add a license, CI, Dependabot or branch protection to a repo, revisit what they declined, put a local repo on GitHub, or make a repo public.
+description: Bring an existing repository up to standard with repokit, or add one piece to it. Reads the repo's .agents/repokit.toml stamp (or older repo-setup.toml), finds what changed in repokit since that level (its MIGRATIONS.md), which pieces are missing, and offers a new or redrawn logo, then asks what to apply and lands it in one pull request. Also adds one named piece (a license, a logo, CI, Dependabot, release-please, an Issues roadmap, branch protection, agent instructions), applies one named migration, trims the CI check matrix, reopens things declined earlier, puts a local repo on GitHub, and takes a private repo public. Hands a folder that isn't a repo yet to setup. Use whenever the user wants to update or upgrade a repo to the latest repokit, bring a repo up to standard or up to date, "add release-please", "track the roadmap in issues", "add a logo" or icon, add a license, CI, Dependabot or branch protection to a repo, "trim CI", revisit what they declined, put a local repo on GitHub, or make a repo public.
 ---
 
 # Update a repository
@@ -60,7 +60,9 @@ the repo stands against repokit:
   settings the repo has, from `check`, `ci`, `dependabot`, `release-please`,
   `roadmap`, and `protection`; the base (setup's §2) is not listed, since
   every repo has it. `[repokit.declined]` lists the pieces the user turned
-  down, by name, with the reason.
+  down, by name, with the reason. `[repokit.ci]`, with the `ci` piece, is
+  the check matrix: the source of truth for the jobs in `ci.yml` (setup's
+  §3.2, **The check matrix**).
 
 **The older stamp.** Before repokit had its name, it was called repo-setup
 and wrote `.agents/repo-setup.toml`, with no `stamp` or `source` key: it says
@@ -99,6 +101,10 @@ Read the stamp, and `MIGRATIONS.md` beside this file.
   - **Check command:** one command that runs every check (§3.1). Without one,
     offer to add it, wired from the tools the repo already uses.
   - **CI** running that command, with a `check` job (§3.2).
+  - **A check matrix out of step** (only with `[repokit.ci]`): the jobs in
+    `ci.yml` differ from the registry. Offer to rewrite them from it (§8),
+    showing the difference; a change someone made in `ci.yml` that should
+    stay goes into the registry first, with its reason.
   - **Dependabot** (§3.3).
   - **Merge settings** (§4.1): squash-only, branches deleted after merge.
   - **Release system:** release-please (§3.4) if the repo has none. A repo
@@ -159,8 +165,8 @@ from and to.
 
 ## 4. One named piece
 
-A request that names one piece ("add Dependabot", "add a logo"), or one
-migration ("apply migration 2"), does just that: the piece from its setup
+A request that names one piece ("add Dependabot", "add a logo"), the check
+matrix ("trim CI", "review the CI matrix": §8), or one migration ("apply migration 2"), does just that: the piece from its setup
 section (§2's list says which), the entry from its **Apply** line. Skip the
 comparison and the multi-select.
 
@@ -214,4 +220,52 @@ Show the user what you found, and flip it only on their go-ahead:
 `gh repo edit <owner>/<name> --visibility public --accept-visibility-change-consequences`.
 Then, if the repo has CI and its branch is not protected yet (a plan that
 skipped it while private), offer setup's §4.4, and check that the README's
-images load.
+images load. A public repo takes outside contributions, which only CI sees:
+if the check matrix (§8) leaves a system to local runs, ask whether it should
+run on GitHub now.
+
+## 8. Review the check matrix
+
+For migration 6, "trim CI", "review the CI matrix", and a matrix out of step
+with its registry. The rules for a small matrix are setup's §3.2, **The check
+matrix**; this section brings an existing repo to them. Its CI was often
+written before anyone decided the matrix, so treat what is there as a
+proposal, not a decision.
+
+1. **Read what runs.** Every job and matrix entry in the repo's workflows
+   that runs the check command or part of it, with its system and language
+   versions, and the supported versions from the package metadata. Read the
+   recent runs too (`gh run list --workflow ci.yml --limit 25` and
+   `gh run view <id> --json jobs`): how long each job takes, how long it
+   waits for a runner, which jobs were cancelled, and which job ever failed
+   alone, with nothing else in the run failing. A job that failed alone has
+   caught something the others don't; name what.
+2. **Settle the range.** Read the supported versions from the package
+   metadata and the registry's `supports`. If there is none, or its oldest
+   version is past the end of its maintainers' support, or it disagrees with
+   what CI tests, ask as setup's **Supported versions** does, leading with
+   the user's `[supports]`. A change to the floor goes into the package
+   metadata in the same pull request only if the user agrees: it drops
+   users, and the repo's own workflow may own that file.
+3. **Propose the registry.** With no `[repokit.ci]`, adopt the matrix: one
+   `[[repokit.ci.job]]` per system, its versions, `where = "github"`, and the
+   reason from what step 1 found or what AGENTS.md, CONTRIBUTING.md or the
+   decision log says, left empty where nothing does. Name the primary
+   system as setup's §3.2 defines it; it is the first job. With a registry,
+   start from it, and read any difference in `ci.yml` as a proposed change.
+4. **Push toward the default.** For each job past setup's smallest matrix
+   (one job on the primary system, which is not always Linux), ask whether
+   it stays, with the trim recommended unless it has a reason that holds: a
+   version range repeated on a second system, a native job a cross-compile
+   step could replace, a system with no reason, and a system in the user's `local-systems` are the usual cuts. A
+   job that failed alone in step 1 has a reason; say so, and suggest keeping
+   one job for that system rather than all of them. Show the jobs per run now
+   and after the trim. The user decides: a job kept gets the reason they
+   give, which the registry records.
+5. **Write it.** The registry into the stamp, then `ci.yml` from it as
+   setup's §3.2 says (the gate when there is more than one job, and proving
+   it can fail when the gate changes), and any line in AGENTS.md or
+   CONTRIBUTING.md that describes the matrix. If a required check's name
+   changes (a matrix that shrinks to one job can drop the gate, and one that
+   grows needs it), change the branch protection in the same go-ahead, after
+   the new check has reported once.
