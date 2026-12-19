@@ -24,6 +24,11 @@ pieces = [<pieces>]
 # Pieces (by name) the owner turned down, with the reason.
 [repokit.declined]
 
+# GitHub settings (by API name, as allow_merge_commit = "…") the owner keeps
+# different from repokit's defaults, with the reason. repokit changes only
+# its own fields and doesn't offer to reset these.
+[repokit.kept]
+
 # The check matrix, only with the `ci` piece: every place the check command
 # runs. This table is the source of truth; repokit writes the jobs in
 # .github/workflows/ci.yml from it and puts back a matrix edited there by
