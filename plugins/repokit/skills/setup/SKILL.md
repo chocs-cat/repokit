@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Create a new repository, or put a local folder that has no remote in shape. Interviews for name (when not given), location and owner, whether it goes on GitHub now, purpose, stack and license, using the user's repokit config for defaults; builds a small local base (git on the owner's branch, the stack's bare init, .gitignore, LICENSE, README with a light/dark SVG logo, and agent instructions laid out as AGENTS.md with a CLAUDE.md that imports it); adds only the optional pieces chosen from a menu (a check command with formatter, linter, type checker and tests; CI; Dependabot; release-please; a GitHub Issues roadmap); and, when the repo goes on GitHub, creates it with squash-only merges and, with CI, protects the default branch. Hands a repo it already set up, or an existing GitHub repo, to repokit's update skill. Use whenever the user wants to start, create, init, scaffold or bootstrap a project or repo, or set up a new folder as a repo.
+description: Create a new repository, or put a local folder that has no remote in shape. Interviews for name (when not given), location and owner, whether it goes on GitHub now, purpose, stack and license, using the user's repokit config for defaults; builds a small local base (git on the owner's branch, the stack's bare init, .gitignore, LICENSE, README with a light/dark SVG logo, and agent instructions laid out as AGENTS.md with a CLAUDE.md that imports it); adds only the optional pieces chosen from a menu (a check command with formatter, linter, type checker and tests; CI; Dependabot; releases, by release-please or cut by hand from a changelog; a GitHub Issues roadmap); and, when the repo goes on GitHub, creates it with squash-only merges and, with CI, protects the default branch. Hands a repo it already set up, or an existing GitHub repo, to repokit's update skill. Use whenever the user wants to start, create, init, scaffold or bootstrap a project or repo, or set up a new folder as a repo.
 ---
 
 # Set up a repository
@@ -123,7 +123,8 @@ user's request already settled.
   nothing marked recommended. Split them across questions to fit the tool:
   - **Checks:** **Check command and tooling** (§3.1), **CI** (§3.2),
     **Dependabot** (§3.3).
-  - **Project:** **release-please** (§3.4), **GitHub Issues roadmap** (§3.5).
+  - **Project:** **Releases** (§3.4 or §3.5), **GitHub Issues roadmap**
+    (§3.6).
 
   Then the follow-ups the picks call for, in the same round where possible:
   - With the check command: the formatter, linter, type checker, and test
@@ -135,8 +136,15 @@ user's request already settled.
     smallest matrix the answers allow.
   - With CI and a repo going on GitHub now: **protect the default branch**
     (§4.4), yes or no.
-  - With release-please: where releases go (PyPI, npm, crates.io, a
-    container registry, nowhere yet).
+  - With releases: **release-please** (§3.4: versions and the changelog
+    come from Conventional Commits, and merging its release pull request
+    releases) or **hand-cut** (§3.5: each change adds a changelog line, and
+    the release skill dates them and tags), neither marked as recommended;
+    and where releases go (PyPI, npm, crates.io, a container registry, the
+    GitHub Release alone).
+  - With hand-cut releases: the first version (`0.1.0` recommended for a new
+    project) and the paths whose changes need a changelog line (the source
+    and the build files, recommended).
   - With the roadmap: the area labels that divide the project (for example
     `cli`, `ui`, `docs`, `release`).
 
@@ -255,7 +263,7 @@ Every repo gets these, whatever else was chosen:
    the name, or above the first paragraph when there is no such heading, and
    change nothing else.
 7. **Agent instructions,** after §3.1–§3.3 if any were chosen, so AGENTS.md
-   can name the check command and CI; §3.4 and §3.5 then add their sections
+   can name the check command and CI; §3.4–§3.6 then add their sections
    to it. Every agent reads the same instructions:
 
    | Path | What it is |
@@ -476,7 +484,31 @@ Conventional Commits.
   making the title check a required status check; and the registry's trusted
   publisher and any deployment environment.
 
-### 3.5 GitHub Issues roadmap
+### 3.5 Hand-cut releases
+
+The other release system: no release tool, a changelog kept as changes are
+made, and repokit's release skill (`<skill-dir>/../release/SKILL.md`) to
+cut each release. A repo has this or release-please, never both.
+
+- Add `templates/sections/releases-hand-cut.md` to AGENTS.md as its
+  **Releases** section, filling in the paths whose changes need a changelog
+  line, the default branch, the first version, the versioning rules (plain
+  SemVer unless the repo has a versioning doc), what publishes a release,
+  and any artifact checks; drop the alternatives that don't apply. Keep the
+  line naming the release skill: it is how any agent reading AGENTS.md
+  knows how to cut a release.
+- Create `CHANGELOG.md` from `templates/CHANGELOG.md`, with the owner, name
+  and branch in its link. An existing changelog in another format stays,
+  with a fresh `## [Unreleased]` section added above its entries.
+- **Publication.** With no registry, the release skill creates the GitHub
+  Release from the dated changelog section, and nothing else is needed. For
+  a registry, add a workflow on `push: tags: ['v*']` that builds and
+  publishes, with trusted publishing where the registry supports it, and
+  name it in the section; the release skill watches it.
+- Hand-cut releases don't need Conventional Commits; keep whatever commit
+  convention AGENTS.md has.
+
+### 3.6 GitHub Issues roadmap
 
 Add the section from `templates/sections/roadmap-issues.md` to AGENTS.md,
 with the repo's owner and name and its area labels. Keep the public-issues
@@ -534,7 +566,7 @@ git push -u origin <branch>
 
 ### 4.3 GitHub settings the pieces need
 
-Apply what §3.4 (Actions permission) and §3.5 (labels) left for GitHub, if the
+Apply what §3.4 (Actions permission) and §3.6 (labels) left for GitHub, if the
 repo has them.
 
 ### 4.4 Protect the default branch

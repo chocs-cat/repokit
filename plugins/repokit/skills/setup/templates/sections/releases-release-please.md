@@ -1,6 +1,9 @@
 ## Releases
 
-Releases are automated with release-please, from Conventional Commits.
+Releases are automated with release-please, from Conventional Commits. To
+cut one, use repokit's release skill (`repokit:release`): it reviews the
+release pull request against its commits, merges it on the maintainer's
+go-ahead, and verifies what that publishes.
 
 - **Conventional Commits** for commit messages and pull request titles (CI
   checks titles): `feat:`, `fix:`, `perf:`, `docs:`, `refactor:`, `test:`,

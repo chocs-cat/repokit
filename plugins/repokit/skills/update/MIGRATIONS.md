@@ -22,7 +22,7 @@ interviews, their wording) does not. Entries are named by plain number
 ("migration 3"), never with a `v`. Each entry names:
 
 - **Area:** the piece it belongs to (`check`, `ci`, `dependabot`,
-  `release-please`, `roadmap`, `protection`), or `base` for what every repo
+  `release-please`, `hand-cut`, `roadmap`, `protection`), or `base` for what every repo
   gets (setup's §2) and `logo` for the logo style. A repo without that piece
   skips it.
 - **Requires:** (when there are any) the earlier entries, by number, that
@@ -32,6 +32,16 @@ interviews, their wording) does not. Entries are named by plain number
   **Apply** then covers repos with and without them.
 - **Detect:** how to tell whether a repo already has it.
 - **Apply:** how to bring an existing repo up to it.
+
+## 7: the *Releases* section names how to cut a release
+
+- **Area:** `release-please`
+- **Detect:** AGENTS.md's *Releases* section names repokit's release skill
+  (`repokit:release`).
+- **Apply:** add the sentence after the section's first line from
+  `templates/sections/releases-release-please.md`, which sends anyone
+  cutting a release (any agent, or a workflow that reads AGENTS.md) to the
+  release skill, keeping the rest of the section as it is.
 
 ## 6: the check matrix is decided in the stamp, and kept small
 
