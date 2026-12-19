@@ -524,8 +524,8 @@ Write `.agents/repokit.toml` from `templates/repokit.toml`: `source` as
 `<skill-dir>/../update/MIGRATIONS.md`'s front matter gives it, `level` as
 that file's newest entry number, the pieces chosen (including `protection`
 if the user chose it), the check matrix as `[repokit.ci]` with CI (§3.2), and
-empty `deferred`, `[declined]` and
-`[repokit.declined]`; the pieces offered and not chosen are not declined,
+empty `deferred`, `[declined]`,
+`[repokit.declined]` and `[repokit.kept]`; the pieces offered and not chosen are not declined,
 only not wanted yet. Run the check command, if there is one, on the finished
 tree, then commit (a Conventional Commit with release-please, e.g.
 `chore: initial commit`, or `feat: …` to make the first release pull request
@@ -544,7 +544,13 @@ and anything they want to read) and get a go-ahead before creating the repo.
 gh repo create <owner>/<name> --private --description "<description>"   # or --public
 ```
 
-Then set how it merges:
+Then set how it merges. repokit's defaults are squash-only merges, the
+squash commit titled and described by the pull request, and branches deleted
+after merge. Squash-only keeps the default branch one commit per pull
+request, titled by the pull request, which is what Conventional Commit title
+checks and release-please rely on.
+
+**A repo just created** has only GitHub's defaults, so set all of them:
 
 ```bash
 gh api -X PATCH repos/<owner>/<name> \
@@ -553,9 +559,26 @@ gh api -X PATCH repos/<owner>/<name> \
   -F delete_branch_on_merge=true
 ```
 
-Squash-only keeps the default branch one commit per pull request, titled by
-the pull request, which is what Conventional Commit title checks and
-release-please rely on.
+**A repo that already has settings** (the update skill applying this) may
+carry choices another tool or a maintainer made, and a later run must not
+undo them. Read them first:
+
+```bash
+gh api repos/<owner>/<name> \
+  -q '{allow_squash_merge, allow_merge_commit, allow_rebase_merge, squash_merge_commit_title, squash_merge_commit_message, delete_branch_on_merge}'
+```
+
+- **repokit's own fields** are squash merges on, the squash commit's title
+  and message, and branches deleted after merge. Set only those of them that
+  differ, in one `PATCH` naming just those fields.
+- **Every other field** that differs from the defaults above (most often
+  merge commits or rebase merges allowed) is left as it is. Show it to the
+  user, unless the stamp's `[repokit.kept]` already lists it, and ask:
+  **Keep it** or **Change it to repokit's default**. A field kept goes into
+  `[repokit.kept]` under its API name with the user's reason
+  (`allow_merge_commit = "a release branch takes merge-commit pull
+  requests"`), so later runs leave it alone; a field changed is set with its
+  own `PATCH`.
 
 ### 4.2 Push
 
@@ -573,7 +596,19 @@ repo has them.
 
 Only for a repo with CI (§3.2), and when the user chose protection. Wait for
 the push's CI run (`gh run watch --exit-status`); protection needs the `check`
-status to have reported once. Then:
+status to have reported once.
+
+repokit's own part of protection is the **required checks it put there**:
+the CI check (`check`, or `CI passed` with a gate job) and, with
+release-please, the title check (`conventional commit title`). Every other
+required check, and every other rule, belongs to someone else: another
+workflow tool or a maintainer may have added it. Read what is there first:
+
+```bash
+gh api repos/<owner>/<name>/branches/<branch>/protection   # 404: not protected
+```
+
+**Not protected yet:** set repokit's defaults in full:
 
 ```bash
 gh api -X PUT repos/<owner>/<name>/branches/<branch>/protection --input - <<'EOF'
@@ -594,9 +629,90 @@ Changes now arrive only through pull requests with a green `check`, including
 the owner's, and nobody can bypass a failing check. A single maintainer can
 still merge their own pull requests, since no approval is required. If the
 repo has a pull-request title check (release-please), add its status to
-`contexts` after it has run on a first pull request. A private repo on a plan
-without branch protection makes this call fail: say so, and apply it when the
-repo goes public.
+`contexts` after it has run on a first pull request (as below). A private
+repo on a plan without branch protection makes this call fail: say so, and
+apply it when the repo goes public.
+
+**Already protected:** never `PUT` repokit's defaults over it; a `PUT`
+replaces every field, and the rules someone else added are lost. Change only
+repokit's own part:
+
+- **Add** a required check of repokit's that is missing. When the protection
+  already requires status checks, add it to the list, which keeps every
+  other required check:
+
+  ```bash
+  gh api -X POST repos/<owner>/<name>/branches/<branch>/protection/required_status_checks/contexts -f 'contexts[]=check'
+  ```
+
+  When it requires none (`required_status_checks` is absent from what you
+  read), that endpoint and `PATCH .../protection/required_status_checks`
+  both answer 404 "Required status checks not enabled". Turn them on with
+  the `PUT` from **Rebuilding the protection** below, with `contexts` set to
+  repokit's checks.
+- **Rename** one (a check matrix that gains or drops the gate job): add the
+  new name as above once it has reported, then remove only the old name
+  repokit put there, which leaves the rest of the list as it was:
+
+  ```bash
+  gh api -X DELETE repos/<owner>/<name>/branches/<branch>/protection/required_status_checks/contexts -f 'contexts[]=check'
+  ```
+
+  Never remove a check repokit didn't name.
+- **Every other field** that differs from the defaults above (admins not
+  enforced, an approval count, force pushes allowed, strict off) stays. Show
+  it to the user, unless `[repokit.kept]` already lists it, and ask **Keep
+  it** or **Change it to repokit's default**, as §4.1 does. A field kept goes
+  into `[repokit.kept]` under its name in the `PUT` body above
+  (`enforce_admins = "…"`), with the reason. A field changed is set through
+  its own endpoint (`POST .../protection/enforce_admins`,
+  `PATCH .../protection/required_pull_request_reviews`, …), or, where it has
+  none (`allow_force_pushes`, `allow_deletions`), through the rebuilt `PUT`
+  with that one value changed.
+
+**Rebuilding the protection.** The `GET` answer isn't a `PUT` body: most
+fields come back as `{"enabled": …}`, people and teams as objects, and a
+review rule's `dismissal_restrictions` must be left out, not sent as `null`
+(the `PUT` is refused with 422). This filter turns what you read into a body
+that carries every field over and sets the required checks:
+
+```bash
+gh api repos/<owner>/<name>/branches/<branch>/protection > before.json
+jq --argjson contexts '["check"]' '
+  def who: if . == null then null else
+    {users: [.users[].login], teams: [.teams[].slug], apps: [.apps[].slug]} end;
+  {
+    required_status_checks: {strict: true, contexts: $contexts},
+    enforce_admins: .enforce_admins.enabled,
+    required_pull_request_reviews: (.required_pull_request_reviews
+      | if . == null then null else
+          {dismiss_stale_reviews, require_code_owner_reviews,
+           required_approving_review_count, require_last_push_approval}
+          + (if .dismissal_restrictions == null then {}
+             else {dismissal_restrictions: (.dismissal_restrictions | who)} end)
+        end),
+    restrictions: (.restrictions | who),
+    required_linear_history: .required_linear_history.enabled,
+    allow_force_pushes: .allow_force_pushes.enabled,
+    allow_deletions: .allow_deletions.enabled,
+    block_creations: .block_creations.enabled,
+    required_conversation_resolution: .required_conversation_resolution.enabled,
+    lock_branch: .lock_branch.enabled,
+    allow_fork_syncing: .allow_fork_syncing.enabled
+  }' before.json > body.json
+gh api -X PUT repos/<owner>/<name>/branches/<branch>/protection --input body.json
+```
+
+Change the one field the user asked for in `body.json` before sending it,
+and nothing else. Read the protection back and compare it with
+`before.json`: every field but the one changed must match.
+
+Rulesets (`gh api repos/<owner>/<name>/rulesets`) are not repokit's: it
+never creates, changes or deletes one. Mention any that targets the default
+branch, since its rules apply alongside protection.
+
+Afterwards, read the protection again and check that every required check
+and rule that was there before is still there.
 
 ## 5. Hand off
 

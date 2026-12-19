@@ -15,7 +15,9 @@ imports it). You then pick only the pieces you want: one check command with a
 formatter, linter, type checker and tests; CI; Dependabot; releases, either
 through release-please or cut by hand from a changelog; a GitHub Issues
 roadmap; and, on GitHub, squash-only merges and a protected
-default branch.
+default branch. On a repo that already has merge settings or protection,
+repokit changes only its own fields and required checks, keeps every rule
+another tool or a maintainer added, and records any difference you keep.
 
 Each repo records what it has in a small stamp, `.agents/repokit.toml`.
 When repokit changes in a way existing repos should pick up, the change is

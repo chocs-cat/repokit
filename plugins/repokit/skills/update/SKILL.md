@@ -60,7 +60,10 @@ the repo stands against repokit:
   settings the repo has, from `check`, `ci`, `dependabot`, `release-please`,
   `hand-cut`, `roadmap`, and `protection`; the base (setup's §2) is not listed, since
   every repo has it. `[repokit.declined]` lists the pieces the user turned
-  down, by name, with the reason. `[repokit.ci]`, with the `ci` piece, is
+  down, by name, with the reason. `[repokit.kept]` lists the GitHub
+  settings (merge options, protection fields) the user keeps different from
+  repokit's defaults, by API name, with the reason (setup's §4.1 and §4.4).
+  `[repokit.ci]`, with the `ci` piece, is
   the check matrix: the source of truth for the jobs in `ci.yml` (setup's
   §3.2, **The check matrix**).
 
@@ -106,7 +109,10 @@ Read the stamp, and `MIGRATIONS.md` beside this file.
     showing the difference; a change someone made in `ci.yml` that should
     stay goes into the registry first, with its reason.
   - **Dependabot** (§3.3).
-  - **Merge settings** (§4.1): squash-only, branches deleted after merge.
+  - **Merge settings** (§4.1): read the repo's, and offer repokit's own
+    fields that differ (squash merges, the squash commit's title and
+    message, branches deleted after merge) and any other field that differs
+    and isn't in `[repokit.kept]`, each shown with its current value.
   - **Release system,** if the repo has none: **release-please** (§3.4) or
     **hand-cut releases** (§3.5), offered as two items of which the user
     picks at most one, with the follow-ups setup's §1 asks for the one
@@ -126,7 +132,10 @@ Read the stamp, and `MIGRATIONS.md` beside this file.
     Then add `hand-cut` to `pieces`.
   - **Issues roadmap** (§3.6).
   - **Branch protection** (§4.4), after CI has reported once on the default
-    branch.
+    branch: none at all, a required check of repokit's missing, or a field
+    that differs from repokit's defaults and isn't in `[repokit.kept]`.
+    Required checks and rules repokit didn't put there are not differences:
+    leave them out.
 - **The logo**, every time (§2.5): **Add a logo** when there is none.
   Otherwise **Redesign the icon**, and also **Regenerate in the current
   style** when a `logo` entry newer than the stamp's level changed the
@@ -166,13 +175,16 @@ branch and pull request titled as the repo's convention requires
 `.agents/repokit.toml` in the current format from setup's
 `templates/repokit.toml` (migration 5), and its `level` moves to the current
 level whatever was picked, since every newer change has now been reviewed;
-its `pieces`, `deferred`, `[declined]` and `[repokit.declined]` take this
-run's answers, and an entry that was applied, or that the repo turned out to
+its `pieces`, `deferred`, `[declined]`, `[repokit.declined]` and
+`[repokit.kept]` take this run's answers, and an entry that was applied, or that the repo turned out to
 have already, leaves `deferred`. When nothing was picked, the pull request
 carries only the stamp. Wait for its CI if it has any, and squash-merge it.
 A repo with no branch protection and no pull request convention may take a
 direct commit instead, if the user prefers. Repository settings (merges,
-protection, labels) are applied directly, after the go-ahead.
+protection, labels) are applied directly, after the go-ahead, and only as
+setup's §4.1 and §4.4 say for a repo that already has them: repokit's own
+fields alone, never a whole-protection `PUT` over what is there. A
+difference the user keeps goes into `[repokit.kept]` in the same stamp.
 
 Hand off as setup's §5 does, for what changed, with the level the repo moved
 from and to.
@@ -195,13 +207,15 @@ mention any other obvious gaps in one line, without asking about them.
 ## 5. Revisit what was declined
 
 For "revisit what I declined", "what did I turn down?". List
-every entry in `[declined]` and piece in `[repokit.declined]`, each with its
-reason, as a multi-select (split across questions to fit the tool). For each
+every entry in `[declined]` and piece in `[repokit.declined]`, and every
+setting in `[repokit.kept]`, each with its reason, as a multi-select (split across questions to fit the tool). For each
 one picked, ask **Apply now** or **Ask me again next time**:
 
-- **Apply now** applies it as §4 does, removing it from the declined table.
+- **Apply now** applies it as §4 does, removing it from the declined table;
+  a kept setting is changed to repokit's default and leaves `[repokit.kept]`.
 - **Ask me again next time** removes it from the declined table; an entry
-  goes into `deferred`, and a piece is simply offered again on the next run.
+  goes into `deferred`, and a piece or a setting is simply offered again on
+  the next run.
 
 What was not picked stays declined. Land the change as §3 does; when nothing
 is applied, it carries only the stamp. `level` stays where it is.
@@ -282,4 +296,6 @@ proposal, not a decision.
    CONTRIBUTING.md that describes the matrix. If a required check's name
    changes (a matrix that shrinks to one job can drop the gate, and one that
    grows needs it), change the branch protection in the same go-ahead, after
-   the new check has reported once.
+   the new check has reported once: add the new name and remove only the old
+   one, as setup's §4.4 says for a protected branch, keeping every other
+   required check.
