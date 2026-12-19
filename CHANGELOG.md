@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/johnfoland/repokit/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* add a release skill and hand-cut releases as a setup piece ([d316007](https://github.com/johnfoland/repokit/commit/d316007059dffb5692d9d18e57f31a27caaaaa65))
+
+
+### Bug Fixes
+
+* change only repokit's own fields in branch protection and merge settings ([#12](https://github.com/johnfoland/repokit/issues/12)) ([3bbfa4a](https://github.com/johnfoland/repokit/commit/3bbfa4ac9a3f6f169cac8b964e92006aedb98d4b))
+
 ## [0.3.0](https://github.com/johnfoland/repokit/compare/v0.2.0...v0.3.0) (2026-12-18)
 
 
