@@ -3,9 +3,10 @@
 Instructions for coding agents. Codex reads this file; Claude Code reads it
 through `CLAUDE.md`'s `@AGENTS.md` import.
 
-repokit is a Claude Code and Codex plugin of four skills that create
+repokit is a Claude Code and Codex plugin of five skills that create
 repositories and keep them up to standard: `setup` (a new repo),
-`update` (an existing one, through numbered migrations), `dependabot` (a
+`update` (an existing one, through numbered migrations), `release`
+(cutting a release, by hand or through release-please), `dependabot` (a
 repo's open Dependabot pull requests), and `config` (the user's
 settings). README.md describes it for users. The skills live in
 `plugins/repokit/skills/`; `setup` holds the files the others share
@@ -57,7 +58,10 @@ holds `MIGRATIONS.md`.
 
 ## Releases
 
-Releases are automated with release-please, from Conventional Commits.
+Releases are automated with release-please, from Conventional Commits. To
+cut one, use repokit's release skill (`repokit:release`): it reviews the
+release pull request against its commits, merges it on the maintainer's
+go-ahead, and verifies what that publishes.
 
 - **Conventional Commits** for commit messages and pull request titles (CI
   checks titles): `feat:`, `fix:`, `perf:`, `docs:`, `refactor:`, `test:`,

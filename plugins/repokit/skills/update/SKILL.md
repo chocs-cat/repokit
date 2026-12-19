@@ -1,6 +1,6 @@
 ---
 name: update
-description: Bring an existing repository up to standard with repokit, or add one piece to it. Reads the repo's .agents/repokit.toml stamp (or older repo-setup.toml), finds what changed in repokit since that level (its MIGRATIONS.md), which pieces are missing, and offers a new or redrawn logo, then asks what to apply and lands it in one pull request. Also adds one named piece (a license, a logo, CI, Dependabot, release-please, an Issues roadmap, branch protection, agent instructions), applies one named migration, trims the CI check matrix, reopens things declined earlier, puts a local repo on GitHub, and takes a private repo public. Hands a folder that isn't a repo yet to setup. Use whenever the user wants to update or upgrade a repo to the latest repokit, bring a repo up to standard or up to date, "add release-please", "track the roadmap in issues", "add a logo" or icon, add a license, CI, Dependabot or branch protection to a repo, "trim CI", revisit what they declined, put a local repo on GitHub, or make a repo public.
+description: Bring an existing repository up to standard with repokit, or add one piece to it. Reads the repo's .agents/repokit.toml stamp (or older repo-setup.toml), finds what changed in repokit since that level (its MIGRATIONS.md), which pieces are missing, and offers a new or redrawn logo, then asks what to apply and lands it in one pull request. Also adds one named piece (a license, a logo, CI, Dependabot, release-please or hand-cut releases, a roadmap, branch protection, agent instructions), applies one named migration, trims the CI check matrix, reopens things declined earlier, puts a local repo on GitHub, and takes a private repo public. Hands a folder that isn't a repo yet to setup. Use whenever the user wants to update or upgrade a repo to the latest repokit, bring a repo up to standard, "add release-please" or a changelog, "track the roadmap in issues", "add a logo", add a license, CI, Dependabot or branch protection, "trim CI", revisit what they declined, put a local repo on GitHub, or make a repo public.
 ---
 
 # Update a repository
@@ -58,7 +58,7 @@ the repo stands against repokit:
   as text: compare them as numbers.
 - `[repokit]`: repokit's own record. `pieces` lists the optional pieces and
   settings the repo has, from `check`, `ci`, `dependabot`, `release-please`,
-  `roadmap`, and `protection`; the base (setup's §2) is not listed, since
+  `hand-cut`, `roadmap`, and `protection`; the base (setup's §2) is not listed, since
   every repo has it. `[repokit.declined]` lists the pieces the user turned
   down, by name, with the reason. `[repokit.ci]`, with the `ci` piece, is
   the check matrix: the source of truth for the jobs in `ci.yml` (setup's
@@ -107,10 +107,24 @@ Read the stamp, and `MIGRATIONS.md` beside this file.
     stay goes into the registry first, with its reason.
   - **Dependabot** (§3.3).
   - **Merge settings** (§4.1): squash-only, branches deleted after merge.
-  - **Release system:** release-please (§3.4) if the repo has none. A repo
-    that cuts releases another way stays as it is unless the user asks to
-    switch; that change rewrites how its changelog is kept.
-  - **Issues roadmap** (§3.5).
+  - **Release system,** if the repo has none: **release-please** (§3.4) or
+    **hand-cut releases** (§3.5), offered as two items of which the user
+    picks at most one, with the follow-ups setup's §1 asks for the one
+    picked. A repo with either in `pieces` is offered neither, and switches
+    only on request, since switching rewrites how the changelog is kept.
+  - **A hand-cut setup repokit didn't write:** a Keep a Changelog
+    `CHANGELOG.md` with an `[Unreleased]` section and a *Releases* section
+    that cuts releases by hand, but no `hand-cut` in `pieces` (another tool
+    set it up, or someone wrote it by hand). Offer to adopt it: rewrite the
+    section from setup's `templates/sections/releases-hand-cut.md`, carrying
+    over its paths, tags, first version, versioning rules, publication and
+    artifact checks, and replace any line that sends release cutting to
+    another tool with the template's line naming the release skill. A
+    setting the template has no place for (a separate release branch, a
+    docs snapshot) is one the release skill doesn't follow: name it to the
+    user, and keep it as a note in the section only if they want it kept.
+    Then add `hand-cut` to `pieces`.
+  - **Issues roadmap** (§3.6).
   - **Branch protection** (§4.4), after CI has reported once on the default
     branch.
 - **The logo**, every time (§2.5): **Add a logo** when there is none.
