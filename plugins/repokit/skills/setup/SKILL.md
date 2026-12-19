@@ -633,21 +633,31 @@ repo has a pull-request title check (release-please), add its status to
 repo on a plan without branch protection makes this call fail: say so, and
 apply it when the repo goes public.
 
-**Already protected:** never `PUT` the whole protection again; it replaces
-every field, and the rules someone else added are lost. Change only
-repokit's own part, through the endpoints that touch one field:
+**Already protected:** never `PUT` repokit's defaults over it; a `PUT`
+replaces every field, and the rules someone else added are lost. Change only
+repokit's own part:
 
-- **Add** a required check of repokit's that is missing:
-  `gh api -X POST repos/<owner>/<name>/branches/<branch>/protection/required_status_checks/contexts -f 'contexts[]=check'`.
-  This keeps every other required check. If the protection requires no
-  status checks at all, that endpoint answers 404: `PATCH
-  .../protection/required_status_checks` with `strict` and the one context
-  instead, or, if that fails too, a `PUT` built from the protection just
-  read, as the last bullet says.
+- **Add** a required check of repokit's that is missing. When the protection
+  already requires status checks, add it to the list, which keeps every
+  other required check:
+
+  ```bash
+  gh api -X POST repos/<owner>/<name>/branches/<branch>/protection/required_status_checks/contexts -f 'contexts[]=check'
+  ```
+
+  When it requires none (`required_status_checks` is absent from what you
+  read), that endpoint and `PATCH .../protection/required_status_checks`
+  both answer 404 "Required status checks not enabled". Turn them on with
+  the `PUT` from **Rebuilding the protection** below, with `contexts` set to
+  repokit's checks.
 - **Rename** one (a check matrix that gains or drops the gate job): add the
   new name as above once it has reported, then remove only the old name
-  repokit put there:
-  `gh api -X DELETE repos/<owner>/<name>/branches/<branch>/protection/required_status_checks/contexts -f 'contexts[]=check'`.
+  repokit put there, which leaves the rest of the list as it was:
+
+  ```bash
+  gh api -X DELETE repos/<owner>/<name>/branches/<branch>/protection/required_status_checks/contexts -f 'contexts[]=check'
+  ```
+
   Never remove a check repokit didn't name.
 - **Every other field** that differs from the defaults above (admins not
   enforced, an approval count, force pushes allowed, strict off) stays. Show
@@ -657,9 +667,45 @@ repokit's own part, through the endpoints that touch one field:
   (`enforce_admins = "…"`), with the reason. A field changed is set through
   its own endpoint (`POST .../protection/enforce_admins`,
   `PATCH .../protection/required_pull_request_reviews`, …), or, where it has
-  none (`allow_force_pushes`, `allow_deletions`), through a `PUT` built from
-  the protection just read with every other field carried over; read it back
-  afterwards and compare.
+  none (`allow_force_pushes`, `allow_deletions`), through the rebuilt `PUT`
+  with that one value changed.
+
+**Rebuilding the protection.** The `GET` answer isn't a `PUT` body: most
+fields come back as `{"enabled": …}`, people and teams as objects, and a
+review rule's `dismissal_restrictions` must be left out, not sent as `null`
+(the `PUT` is refused with 422). This filter turns what you read into a body
+that carries every field over and sets the required checks:
+
+```bash
+gh api repos/<owner>/<name>/branches/<branch>/protection > before.json
+jq --argjson contexts '["check"]' '
+  def who: if . == null then null else
+    {users: [.users[].login], teams: [.teams[].slug], apps: [.apps[].slug]} end;
+  {
+    required_status_checks: {strict: true, contexts: $contexts},
+    enforce_admins: .enforce_admins.enabled,
+    required_pull_request_reviews: (.required_pull_request_reviews
+      | if . == null then null else
+          {dismiss_stale_reviews, require_code_owner_reviews,
+           required_approving_review_count, require_last_push_approval}
+          + (if .dismissal_restrictions == null then {}
+             else {dismissal_restrictions: (.dismissal_restrictions | who)} end)
+        end),
+    restrictions: (.restrictions | who),
+    required_linear_history: .required_linear_history.enabled,
+    allow_force_pushes: .allow_force_pushes.enabled,
+    allow_deletions: .allow_deletions.enabled,
+    block_creations: .block_creations.enabled,
+    required_conversation_resolution: .required_conversation_resolution.enabled,
+    lock_branch: .lock_branch.enabled,
+    allow_fork_syncing: .allow_fork_syncing.enabled
+  }' before.json > body.json
+gh api -X PUT repos/<owner>/<name>/branches/<branch>/protection --input body.json
+```
+
+Change the one field the user asked for in `body.json` before sending it,
+and nothing else. Read the protection back and compare it with
+`before.json`: every field but the one changed must match.
 
 Rulesets (`gh api repos/<owner>/<name>/rulesets`) are not repokit's: it
 never creates, changes or deletes one. Mention any that targets the default
