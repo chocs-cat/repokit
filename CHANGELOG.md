@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/johnfoland/repokit/compare/v0.4.0...v0.5.0) (2026-12-20)
+
+
+### Features
+
+* **band:** offer repokit:update when the repo's repokit level is behind ([#16](https://github.com/johnfoland/repokit/issues/16)) ([9cd8b3e](https://github.com/johnfoland/repokit/commit/9cd8b3ed72a54a24c06b6fe57df9c8f3e61136fd))
+
+
+### Bug Fixes
+
+* **band:** drop the label beside repokit:update and draw the button green ([#18](https://github.com/johnfoland/repokit/issues/18)) ([4ad1f31](https://github.com/johnfoland/repokit/commit/4ad1f3186dee02cc88eecf6420d50803ff97ebc7))
+
 ## [0.4.0](https://github.com/johnfoland/repokit/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 
