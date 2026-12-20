@@ -224,3 +224,8 @@ __marimo__/
 CLAUDE.local.md
 !plugins/repokit/skills/setup/templates/CLAUDE.local.md
 .DS_Store
+
+# What Claude Code lays beside a mod an interactive session loads: its API
+# types and a tsconfig.json extending them
+plugins/*/.claude-plugin/types/
+plugins/repokit-band/tsconfig.json

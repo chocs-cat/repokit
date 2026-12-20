@@ -1,3 +1,4 @@
+import re
 import shutil
 import sys
 import tempfile
@@ -61,6 +62,19 @@ class CheckTest(unittest.TestCase):
         stamp = root / ".agents/repokit.toml"
         stamp.write_text(stamp.read_text().replace('system = "linux"', 'system = "solaris"'))
         self.assertTrue(any("isn't one of" in e for e in check.check(root)))
+
+    def test_band_level_behind_fails(self):
+        root = self.copy()
+        band = root / "plugins/repokit-band/hooks/register.tsx"
+        band.write_text(
+            re.sub(r"^const REPOKIT_LEVEL = \d+$", "const REPOKIT_LEVEL = 1", band.read_text(), flags=re.MULTILINE)
+        )
+        self.assertTrue(any("REPOKIT_LEVEL is 1" in e for e in check.check(root)))
+
+    def test_band_missing_fails(self):
+        root = self.copy()
+        shutil.rmtree(root / "plugins/repokit-band")
+        self.assertTrue(any("repokit-band" in e for e in check.check(root)))
 
     def test_stale_example_fails(self):
         root = self.copy()

@@ -4,9 +4,10 @@
 Run it from the repository root (`python3 tools/check.py`), or let `make check`
 run it. It needs only the standard library (Python 3.11+). It checks:
 
-- the marketplace catalog parses, and each plugin it lists exists at its
+- the marketplace catalog parses and lists repokit and its band, each at its
   source with a plugin.json whose name matches the catalog entry;
-- plugin.json's version is SemVer and equals .release-please-manifest.json's;
+- each plugin.json's version is SemVer and equals
+  .release-please-manifest.json's;
 - every skill directory has a SKILL.md whose frontmatter `name` matches the
   directory (lowercase, digits and hyphens, at most 64 characters) and whose
   `description` is non-empty and at most 1024 characters;
@@ -23,6 +24,8 @@ run it. It needs only the standard library (Python 3.11+). It checks:
   a known system and `where`, at least one version, and a reason for every
   job past the first;
 - the skill's example logo is the repo's own logo, byte for byte;
+- the band's `REPOKIT_LEVEL` (its copy of the latest level, which it compares
+  with a repository's stamp) equals the newest entry in MIGRATIONS.md;
 - no shipped file names a skill from outside the plugin, or holds a personal
   path or an email address.
 
@@ -41,10 +44,15 @@ SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SKILL_REF = re.compile(r"\brepokit:([a-z0-9-]+)")
 SHARED_REF = re.compile(r"`((?:templates|scripts|examples|fonts)/[^`\s<>]+)`")
 MIGRATION_HEADING = re.compile(r"^## (\d+): \S")
+# The band's copy of the update skill's newest migration number.
+REPOKIT_LEVEL = re.compile(r"^const REPOKIT_LEVEL = (\d+)$", re.MULTILINE)
 # The skills stand alone: they name no skill outside this plugin.
 FOREIGN_SKILL = re.compile(r"instructions-setup|\brelay:|\btack (?:doctor|scaffold)\b|`interview` skill")
 PERSONAL = re.compile(r"/Users/[A-Za-z]|/home/[A-Za-z]|~/Library/Fonts|[\w.+-]+@[\w-]+\.[A-Za-z]{2,}")
-TEXT_SUFFIXES = {".md", ".json", ".toml", ".yml", ".yaml", ".py", ".svg", ".txt"}
+TEXT_SUFFIXES = {".md", ".json", ".toml", ".yml", ".yaml", ".py", ".svg", ".txt", ".ts", ".tsx"}
+# The catalog's plugins: the skills, and the Claude Code band beside them.
+SKILLS_PLUGIN = "repokit"
+BAND_PLUGIN = "repokit-band"
 SHARED_SKILL = "setup"
 MIGRATIONS_SKILL = "update"
 CI_SYSTEMS = {"linux", "macos", "windows"}
@@ -192,8 +200,8 @@ def text_files(*roots):
                 yield path
 
 
-def check_contents(root, plugin_dir, skills, errors):
-    for path in text_files(plugin_dir, root / ".claude-plugin", root / "README.md"):
+def check_contents(root, plugin_dirs, skills, errors):
+    for path in text_files(*plugin_dirs, root / ".claude-plugin", root / "README.md"):
         for lineno, line in enumerate(path.read_text().splitlines(), 1):
             for ref in SKILL_REF.findall(line):
                 if ref not in skills:
@@ -204,6 +212,22 @@ def check_contents(root, plugin_dir, skills, errors):
                 errors.append(f"{path}:{lineno}: holds a personal path or an email address: {line.strip()}")
 
 
+def newest_migration(path):
+    numbers = [int(m.group(1)) for m in map(MIGRATION_HEADING.match, path.read_text().splitlines()) if m]
+    return max(numbers, default=None)
+
+
+def check_level(band_dir, migrations, errors):
+    newest = newest_migration(migrations) if migrations.is_file() else None
+    paths = sorted((band_dir / "hooks").glob("*.ts*"))
+    found = [(path, m) for path in paths if (m := REPOKIT_LEVEL.search(path.read_text()))]
+    if not found:
+        errors.append(f"{band_dir}: no hooks module gives REPOKIT_LEVEL")
+    for path, match in found:
+        if int(match.group(1)) != newest:
+            errors.append(f"{path}: REPOKIT_LEVEL is {match.group(1)}, the newest migration is {newest}")
+
+
 def check(root):
     """Return the list of problems found in the repository at root."""
     errors = []
@@ -212,8 +236,10 @@ def check(root):
     if catalog is None:
         return errors
     plugins = catalog.get("plugins") or []
-    if len(plugins) != 1:
-        errors.append(f"marketplace.json lists {len(plugins)} plugins, not just repokit")
+    names = sorted(str(entry.get("name")) for entry in plugins)
+    if names != sorted((SKILLS_PLUGIN, BAND_PLUGIN)):
+        errors.append(f"marketplace.json lists {names}, not just {SKILLS_PLUGIN} and {BAND_PLUGIN}")
+    dirs = {}
     for entry in plugins:
         name, source = entry.get("name"), entry.get("source")
         if not isinstance(source, str):
@@ -229,25 +255,33 @@ def check(root):
         if not SEMVER.match(str(version)):
             errors.append(f"{plugin_dir}: plugin.json version {version!r} isn't SemVer")
         if manifest is not None and manifest.get(".") != version:
-            errors.append(f".release-please-manifest.json has {manifest.get('.')!r}, plugin.json has {version!r}")
-        skills = check_skills(plugin_dir, name, errors)
-        check_contents(root, plugin_dir, skills, errors)
+            errors.append(
+                f".release-please-manifest.json has {manifest.get('.')!r}, {name}'s plugin.json has {version!r}"
+            )
+        dirs[name] = plugin_dir
+    if SKILLS_PLUGIN not in dirs:
+        return errors
+    plugin_dir, name = dirs[SKILLS_PLUGIN], SKILLS_PLUGIN
+    skills = check_skills(plugin_dir, name, errors)
+    check_contents(root, list(dirs.values()), skills, errors)
 
-        shared = plugin_dir / "skills" / SHARED_SKILL
-        migrations = plugin_dir / "skills" / MIGRATIONS_SKILL / "MIGRATIONS.md"
-        source_url = check_migrations(migrations, name, errors) if migrations.is_file() else None
-        if source_url is None:
-            errors.append(f"{migrations}: missing, or gives no source")
-        for stamp in (shared / "templates" / f"{name}.toml", root / ".agents" / f"{name}.toml"):
-            found = stamp_source(stamp, errors) if stamp.is_file() else None
-            if found != source_url:
-                errors.append(f"{stamp}: source {found!r} isn't MIGRATIONS.md's {source_url!r}")
-        check_ci_matrix(root / ".agents" / f"{name}.toml", errors)
-        for variant in LOGOS:
-            example = shared / "examples" / f"{name}-{variant}.svg"
-            logo = root / "docs" / f"logo-{variant}.svg"
-            if not example.is_file() or not logo.is_file() or example.read_bytes() != logo.read_bytes():
-                errors.append(f"{example}: isn't a copy of {logo}")
+    shared = plugin_dir / "skills" / SHARED_SKILL
+    migrations = plugin_dir / "skills" / MIGRATIONS_SKILL / "MIGRATIONS.md"
+    source_url = check_migrations(migrations, name, errors) if migrations.is_file() else None
+    if source_url is None:
+        errors.append(f"{migrations}: missing, or gives no source")
+    for stamp in (shared / "templates" / f"{name}.toml", root / ".agents" / f"{name}.toml"):
+        found = stamp_source(stamp, errors) if stamp.is_file() else None
+        if found != source_url:
+            errors.append(f"{stamp}: source {found!r} isn't MIGRATIONS.md's {source_url!r}")
+    check_ci_matrix(root / ".agents" / f"{name}.toml", errors)
+    for variant in LOGOS:
+        example = shared / "examples" / f"{name}-{variant}.svg"
+        logo = root / "docs" / f"logo-{variant}.svg"
+        if not example.is_file() or not logo.is_file() or example.read_bytes() != logo.read_bytes():
+            errors.append(f"{example}: isn't a copy of {logo}")
+    if BAND_PLUGIN in dirs:
+        check_level(dirs[BAND_PLUGIN], migrations, errors)
     return errors
 
 

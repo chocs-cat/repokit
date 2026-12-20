@@ -57,6 +57,11 @@
           "type": "json",
           "path": "plugins/repokit/.claude-plugin/plugin.json",
           "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "plugins/repokit-band/.claude-plugin/plugin.json",
+          "jsonpath": "$.version"
         }
       ]
     }
