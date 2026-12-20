@@ -56,6 +56,17 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(ran).toEqual(['repokit:update'])
   })
 
+  test(`${surface}: the button alone, with no label beside it`, async ($, on) => {
+    session(on, { [STAMP]: 'stamp = 1\nlevel = 1\n' })
+
+    const ui = await mount($)
+    const texts = (await ui.findAll({ type: 'Text' })).filter(t => t.text.trim() !== '')
+    expect(texts.map(t => t.text.trim())).toEqual(surface === 'terminal' ? ['↑ repokit:update'] : [])
+    if (surface === 'terminal') {
+      expect(texts[0]?.props.backgroundColor).toBe('success')
+    }
+  })
+
   test(`${surface}: a stamp with no level offers repokit:update`, async ($, on) => {
     session(on, { [STAMP]: 'stamp = 1\n' })
     expect(await button($)).toBeDefined()
