@@ -13,8 +13,9 @@ const STAMP_LEVEL = /^level[ \t]*=[ \t]*(\d+)/m
 // STAMP, so a repo that still has it is always behind.
 const OLD_STAMP = '.agents/repo-setup.toml'
 
-// The update button, black on white.
-const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
+// The update button: the theme's green, under the text the theme draws on
+// a fill.
+const GREEN = { color: 'inverseText', backgroundColor: 'success' }
 
 const exists = async ($: EngineInterface, path: string) => {
   try {
@@ -61,7 +62,7 @@ export const register: Register = on => {
     const button =
       e.surface === 'terminal' ? (
         <Button key="repokit-update" label="/repokit:update" plain onPress={run}>
-          <Text bold {...PLAIN}>
+          <Text bold {...GREEN}>
             {' ↑ repokit:update '}
           </Text>
         </Button>
@@ -69,16 +70,10 @@ export const register: Register = on => {
         <Button key="repokit-update" label="/repokit:update" variant="secondary" hotkey="k" onPress={run} />
       )
 
-    // A line saying why on the left, the button at the right edge. Its desktop
-    // hotkey is k, clear of the u another band may already take for its own
-    // update.
+    // The button alone, at the right edge. Its desktop hotkey is k, clear of
+    // the u another band may already take for its own update.
     return (
-      <Box justifyContent="space-between">
-        <Box flexShrink={1}>
-          <Text dimColor wrap="truncate-end">
-            repokit changes this repo has not reviewed
-          </Text>
-        </Box>
+      <Box justifyContent="flex-end">
         <Box flexShrink={0}>{button}</Box>
       </Box>
     )
