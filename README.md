@@ -42,6 +42,17 @@ codex plugin marketplace add johnfoland/repokit
 codex plugin add repokit@repokit
 ```
 
+**The band (Claude Code only):** a second plugin, `repokit-band`, puts a
+`↑ repokit:update` button above the prompt while the repository's
+`.agents/repokit.toml` stamp is below the installed repokit's latest level, or
+the repo still has the older `.agents/repo-setup.toml`; pressing it (`k` on
+the desktop app) runs `repokit:update`. A repo with no stamp shows nothing.
+The stamp is read at each drawing, so the button goes once the update lands.
+
+```
+/plugin install repokit-band@repokit
+```
+
 The skills need [`gh`](https://cli.github.com/), logged in, for anything on
 GitHub, and [`uv`](https://docs.astral.sh/uv/) to draw logos.
 [`rsvg-convert`](https://gitlab.gnome.org/GNOME/librsvg) is used to preview

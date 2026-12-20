@@ -11,6 +11,11 @@
       "name": "repokit",
       "source": "./plugins/repokit",
       "description": "Create repositories and keep them up to standard with Claude Code and Codex."
+    },
+    {
+      "name": "repokit-band",
+      "source": "./plugins/repokit-band",
+      "description": "Claude Code only: a button above the prompt that runs repokit:update while a repository's repokit stamp is behind the latest level."
     }
   ]
 }

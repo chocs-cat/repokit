@@ -11,12 +11,15 @@ repo's open Dependabot pull requests), and `config` (the user's
 settings). README.md describes it for users. The skills live in
 `plugins/repokit/skills/`; `setup` holds the files the others share
 (`templates/`, `scripts/make_logo.py`, `fonts/`, `examples/`) and `update`
-holds `MIGRATIONS.md`.
+holds `MIGRATIONS.md`. Beside the skills, `plugins/repokit-band/` is a Claude
+Code mod that offers `repokit:update` above the prompt while a repo's stamp
+is behind; it shares the skills' version.
 
 ## Commands
 
 - `make check`: everything CI checks. Run it before every push. It needs `uv`.
 - `python3 tools/check.py`: the structural check alone.
+- `claude plugin test plugins/repokit-band`: the band's tests.
 - `uv run --no-project --with fonttools==4.68.0 python -m unittest tests.test_make_logo`:
   the logo script's tests.
 
@@ -48,6 +51,11 @@ holds `MIGRATIONS.md`.
   one agent's tool name, and don't assume how many options it takes.
 - **Paths between skills** go through `<skill-dir>/../<skill>/`: a plugin is
   always installed whole.
+- **The band** carries the newest migration number as `REPOKIT_LEVEL` in
+  `plugins/repokit-band/hooks/register.tsx`, since it cannot read
+  `MIGRATIONS.md`; bump it in the pull request that adds a migration
+  (`tools/check.py` fails until it matches). It is Claude Code only, the one
+  exception to **Both agents**; the skills never depend on it.
 - **Migrations** (`plugins/repokit/skills/update/MIGRATIONS.md`) follow the
   Stamp convention. Add one only for a change existing repos should pick up
   (a template, a default, a repository setting, the logo style), never for
