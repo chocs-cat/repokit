@@ -345,13 +345,15 @@ from the version the repo pins, install locked dependencies, and run the check
 command. Keep the job named `check`; it becomes the required status check if
 the branch is protected (§4.4).
 
-The template's `changes` job skips `check` on pull requests that only touch
-paths listed in its `SKIP` pattern: by default `docs/`, the agent
-instructions, the stamp and the Dependabot config. Fit `SKIP` to the repo:
-list every path nothing in the check command or the build reads (a
-CONTRIBUTING.md, workflows CI doesn't run), and drop any it does read (a
-README packaged as the long description, docs that link checks, doc tests or
-a docs build read). Never list the CI workflow itself, which a change must
+Docs-only changes run no checks by default. The template's `changes` job
+skips `check` on pull requests and pushes that only touch paths listed in its
+`SKIP` pattern: by default `docs/`, the Markdown files at the root (the
+README, the changelog, the agent instructions), LICENSE, the stamp and the
+Dependabot config. Fit `SKIP` to the repo: add other paths no check reads
+(Markdown docs in subfolders, workflows CI doesn't run), and drop a path only
+when a check can fail on what it says (link checks, doc tests, a docs build,
+Markdown that is the product). A README that is only packaged as the long
+description stays in `SKIP`. Never list the CI workflow itself, which a change must
 prove. Keep the filter at job level and never move it to a workflow-level
 `paths-ignore`. A workflow that path filtering skips never reports `check` at
 all, so a required check waits forever and the pull request can't merge,

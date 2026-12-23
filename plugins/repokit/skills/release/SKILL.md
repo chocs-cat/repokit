@@ -45,7 +45,9 @@ there is one, and stop before making changes unless all of these hold:
 
 - `git status --porcelain=v1` is empty and `gh auth status` succeeds;
 - local `<branch>` exactly matches `origin/<branch>`;
-- a CI run on the tip's exact commit is complete and green. If pushes to
+- a CI run on the tip's exact commit is complete and green. When that run
+  skipped its checks because the tip changed only docs, the newest earlier
+  run on `<branch>` that did run them must be green too. If pushes to
   `<branch>` run no CI, start one by hand where the workflow allows it
   (`gh workflow run <workflow> --ref <branch>`), find it
   (`gh run list --workflow <workflow> --branch <branch> --limit 1`), confirm
