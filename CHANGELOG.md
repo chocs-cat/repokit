@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/johnfoland/repokit/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* add a readme skill that writes and updates READMEs ([#20](https://github.com/johnfoland/repokit/issues/20)) ([44efc9b](https://github.com/johnfoland/repokit/commit/44efc9bc557056cdfd67c9f6412569f1aca79915))
+* name the readme skill in agent instructions and check the README before releases ([#21](https://github.com/johnfoland/repokit/issues/21)) ([50112d7](https://github.com/johnfoland/repokit/commit/50112d78fced1316a9053c132692aceeda8620cf)), refs [#19](https://github.com/johnfoland/repokit/issues/19)
+
 ## [0.5.0](https://github.com/johnfoland/repokit/compare/v0.4.0...v0.5.0) (2026-12-20)
 
 
