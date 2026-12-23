@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/johnfoland/repokit/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Features
+
+* skip CI checks on docs-only changes by default, on pushes too ([#23](https://github.com/johnfoland/repokit/issues/23)) ([c58a93e](https://github.com/johnfoland/repokit/commit/c58a93e7b798f98855512b016e181f9118babaac))
+
 ## [0.6.0](https://github.com/johnfoland/repokit/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
