@@ -3,17 +3,18 @@
 Instructions for coding agents. Codex reads this file; Claude Code reads it
 through `CLAUDE.md`'s `@AGENTS.md` import.
 
-repokit is a Claude Code and Codex plugin of five skills that create
+repokit is a Claude Code and Codex plugin of six skills that create
 repositories and keep them up to standard: `setup` (a new repo),
 `update` (an existing one, through numbered migrations), `release`
 (cutting a release, by hand or through release-please), `dependabot` (a
-repo's open Dependabot pull requests), and `config` (the user's
-settings). README.md describes it for users. The skills live in
-`plugins/repokit/skills/`; `setup` holds the files the others share
-(`templates/`, `scripts/make_logo.py`, `fonts/`, `examples/`) and `update`
-holds `MIGRATIONS.md`. Beside the skills, `plugins/repokit-band/` is a Claude
-Code mod that offers `repokit:update` above the prompt while a repo's stamp
-is behind; it shares the skills' version.
+repo's open Dependabot pull requests), `readme` (writing a README and keeping
+it true), and `config` (the user's settings). README.md describes it for
+users. The skills live in `plugins/repokit/skills/`; `setup` holds the files
+the others share (`templates/`, `scripts/make_logo.py`, `fonts/`,
+`examples/`) and `update` holds `MIGRATIONS.md`. Beside the skills,
+`plugins/repokit-band/` is a Claude Code mod that offers `repokit:update`
+above the prompt while a repo's stamp is behind; it shares the skills'
+version.
 
 ## Commands
 

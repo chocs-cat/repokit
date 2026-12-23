@@ -1,7 +1,7 @@
 {
   "name": "repokit",
   "version": "0.5.0",
-  "description": "Create repositories and keep them up to standard with Claude Code and Codex: a small base with a generated logo and one set of agent instructions, optional pieces (a check command, CI, Dependabot, release-please or hand-cut releases, an Issues roadmap, branch protection), numbered migrations that bring repos set up earlier up to date, a skill that cuts releases, and one that merges or fixes open Dependabot pull requests.",
+  "description": "Create repositories and keep them up to standard with Claude Code and Codex: a small base with a generated logo and one set of agent instructions, optional pieces (a check command, CI, Dependabot, release-please or hand-cut releases, an Issues roadmap, branch protection), numbered migrations that bring repos set up earlier up to date, a skill that cuts releases, one that merges or fixes open Dependabot pull requests, and one that writes READMEs and keeps them accurate.",
   "author": {
     "name": "John Foland"
   },
