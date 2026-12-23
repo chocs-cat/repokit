@@ -32,6 +32,9 @@ version.
   `gh pr merge --admin`).
 - CI runs `make check` on one Linux job. Change the matrix in `[repokit.ci]`
   in `.agents/repokit.toml`, and keep it small: a job needs a reason there.
+- Keep README.md in step with any change users see, in the same pull request.
+  To write, check or update it, use repokit's readme skill
+  (`repokit:readme`).
 - Keep README.md's configuration table in step with setup's **Settings**
   table, config's example file, and `make_logo.py`'s `STYLE`, in the same
   pull request.

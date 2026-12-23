@@ -54,6 +54,29 @@ there is one, and stop before making changes unless all of these hold:
   have run green on that same tree; and
 - `<check>` passes locally, when the repo has one.
 
+## The README check (both systems)
+
+A release puts the README in front of new users, and a registry keeps the
+copy it was published with, so check it before the release is made: under
+hand-cut releases once A.1 has the version, under release-please while
+reviewing the release pull request (B.1). A repo with no README skips this.
+
+Read `<skill-dir>/../readme/SKILL.md` and run its **Check**, which edits
+nothing, over this release only: the changes in `<last tag>..origin/<branch>`
+that users see. Look for what they made false in the README and what they
+added that it leaves out, and confirm the install steps will be right for the
+version being released. For a first release, with no tag yet, check the whole
+README. Leave out structure and style.
+
+- **Nothing found:** say so in one line and go on.
+- **Something wrong or missing:** show the findings and ask whether to fix
+  them first (Recommended) or release as it is. A fix is the readme skill's
+  update, landed through the repo's workflow in a pull request of its own
+  (`docs:` with Conventional Commits), never in the release pull request or
+  the preparation branch. It moves `<branch>`, so run the preflight again
+  afterwards; under release-please, also re-read the release pull request.
+  Released as it is, the findings go in the report (§E).
+
 ## A. Hand-cut releases
 
 ### A.1 Derive and announce the version
@@ -77,7 +100,7 @@ Do not infer the bump from changelog subsection names: an entry under
 version, the chosen version, and the entries that force that bump. If the
 invocation named a version and it differs from the derived one, stop without
 changing the tree. Prove that neither the local repository nor `origin`
-already has the chosen tag.
+already has the chosen tag. Then run the README check above.
 
 ### A.2 Prepare the release commit
 
@@ -165,6 +188,7 @@ Review it against the commits behind it:
   If the invocation named a version and it differs, stop and report why.
 - The changelog section reads well for users, since its lines are the commit
   subjects.
+- The README is true of what it releases: run the README check above.
 
 Fix what is wrong at its source, never in the release pull request. Correct a
 merged pull request's type or wording by adding a `BEGIN_COMMIT_OVERRIDE` …
@@ -252,4 +276,5 @@ references: the version and why, the pull requests involved (the preparation
 pull request for hand-cut, the release pull request and any commit overrides
 for release-please), the release commit and tag, the workflow run URL if any,
 published assets or registry versions and the check results, the local
-reinstall if one ran, and any recovery action.
+reinstall if one ran, any README findings left unfixed, and any recovery
+action.

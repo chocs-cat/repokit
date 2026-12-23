@@ -27,7 +27,8 @@ can't answer.
     edit the sections it touches, and go to §4.
   - **Check:** "is the README still accurate?", "review the README". Do
     §3.1–§3.3, report the findings, and edit nothing until the user says
-    to.
+    to. The release skill runs this before a release, and says how much of
+    it to do.
 - **The repo's rules.** Read AGENTS.md and CONTRIBUTING.md. What they say
   about the README (its audience, sections, tables to keep in step with a
   file) wins over the standard below, and so does their workflow for landing
@@ -191,5 +192,6 @@ say so and change nothing.
 To keep it from falling behind again, check that AGENTS.md tells agents to
 update the README in the same pull request as any change users see. If it
 doesn't, offer to add that line to its *Workflow* section, as setup's
-`templates/AGENTS.md` has it, naming any table or list in this README that
+`templates/AGENTS.md` has it (in a repo with a repokit stamp, this is
+migration 8, which the update skill applies), naming any table or list in this README that
 must match a particular file.
