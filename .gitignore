@@ -229,3 +229,6 @@ CLAUDE.local.md
 # types and a tsconfig.json extending them
 plugins/*/.claude-plugin/types/
 plugins/repokit-band/tsconfig.json
+
+# The relay workflow's local process files (see AGENTS.md); never committed
+/.relay/
