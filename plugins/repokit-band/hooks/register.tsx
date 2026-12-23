@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 // The highest entry in repokit:update's MIGRATIONS.md. The band ships beside
 // repokit, not inside it, so it cannot read that file: tools/check.py keeps
 // this in step with it.
-const REPOKIT_LEVEL = 7
+const REPOKIT_LEVEL = 8
 
 // The repository's stamp, and the level it records it was reviewed against.
 const STAMP = '.agents/repokit.toml'

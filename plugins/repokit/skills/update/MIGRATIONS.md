@@ -33,6 +33,19 @@ interviews, their wording) does not. Entries are named by plain number
 - **Detect:** how to tell whether a repo already has it.
 - **Apply:** how to bring an existing repo up to it.
 
+## 8: the *Workflow* section names how to keep the README true
+
+- **Area:** `base`
+- **Detect:** AGENTS.md names repokit's readme skill (`repokit:readme`), or
+  the repo has no README.
+- **Apply:** in AGENTS.md's *Workflow* section, find the line that says to
+  keep README.md in step with behavior changes, and add after it the sentence
+  from `templates/AGENTS.md` that names the readme skill. With no such line,
+  add the template's whole line, naming the documents the repo has. Keep the
+  repo's own README rules as they are. This changes only the instructions;
+  checking the README itself is a separate run of the readme skill, which the
+  hand-off can suggest.
+
 ## 7: the *Releases* section names how to cut a release
 
 - **Area:** `release-please`

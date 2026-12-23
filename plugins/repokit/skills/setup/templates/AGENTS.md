@@ -23,7 +23,8 @@ process, docs/ for design.>
 - CI must pass before a merge; don't bypass a failing required check (no
   `gh pr merge --admin`).
 - Keep <README.md, CONTRIBUTING.md, the help text, …> in step with any
-  behavior change, in the same pull request.
+  behavior change, in the same pull request. To write, check or update
+  README.md, use repokit's readme skill (`repokit:readme`).
 
 <## Conventions — where behavior lives and why ("put behavior in `ops.py`; the
 CLI and the TUI both call it"), and rules a linter cannot enforce.>
