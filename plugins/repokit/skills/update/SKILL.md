@@ -96,7 +96,9 @@ Read the stamp, and `MIGRATIONS.md` beside this file.
   there.
 - **Missing pieces** that aren't declined (the section numbers are setup's):
   - **LICENSE** (§2.4) and **`.gitignore`** (§2.3).
-  - **README** headed by the logo (§2.6).
+  - **README** headed by the logo (§2.6). What an existing README says is the
+    readme skill's job (`<skill-dir>/../readme/SKILL.md`): a request to
+    write, check or refresh one goes there.
   - **Agent instructions** (§2.7): no AGENTS.md, a CLAUDE.md that doesn't
     import it, or instructions scattered across other agents' files. Tell
     the user what you found and propose folding it into the layout, as

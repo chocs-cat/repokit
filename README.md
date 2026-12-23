@@ -4,9 +4,10 @@
 </picture>
 
 Create repositories and keep them up to standard with Claude Code and Codex.
-repokit is a plugin of five agent skills: one sets up a new repo, one brings
+repokit is a plugin of six agent skills: one sets up a new repo, one brings
 existing repos up to date as repokit changes, one cuts releases, one clears a
-repo's Dependabot pull requests, and one keeps your settings.
+repo's Dependabot pull requests, one writes READMEs and keeps them accurate,
+and one keeps your settings.
 
 A new repo starts small: git on your default branch, the stack's own bare
 init, a `.gitignore`, a license, a README headed by a generated light/dark
@@ -66,6 +67,7 @@ them, if installed.
 | `update` | `/repokit:update` | `$repokit:update` | Bring an existing repo up to date, add one piece ("add Dependabot"), apply one migration, revisit what you declined, put a local repo on GitHub, or take a private repo public |
 | `release` | `/repokit:release` | `$repokit:release` | Cut a release: under release-please, review the release pull request against its commits and merge it on your go-ahead; for hand-cut releases, derive the version from the changelog, date it through a pull request, and tag. Then verify what was published |
 | `dependabot` | `/repokit:dependabot` | `$repokit:dependabot` | Merge a repo's open Dependabot pull requests once their checks pass: rebase what's behind, re-run what failed by chance, fix the code an update breaks, and report what still needs you |
+| `readme` | `/repokit:readme` | `$repokit:readme` | Write a README, or update one: check what it says against the code, add what changed since it was last edited, and bring it up to a small standard. Ask it to only check, and it reports without editing |
 | `config` | `/repokit:config` | `$repokit:config` | Create or change your settings |
 
 You rarely need the names: asking your agent to "start a new repo for a CLI
