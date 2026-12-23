@@ -13,10 +13,10 @@ A new repo starts small: git on your default branch, the stack's own bare
 init, a `.gitignore`, a license, a README headed by a generated light/dark
 logo, and one set of agent instructions (`AGENTS.md`, with a `CLAUDE.md` that
 imports it). You then pick only the pieces you want: one check command with a
-formatter, linter, type checker and tests; CI; Dependabot; releases, either
-through release-please or cut by hand from a changelog; a GitHub Issues
-roadmap; and, on GitHub, squash-only merges and a protected
-default branch. On a repo that already has merge settings or protection,
+formatter, linter, type checker and tests; CI, which runs no checks on
+docs-only changes; Dependabot; releases, either through release-please or cut
+by hand from a changelog; a GitHub Issues roadmap; and, on GitHub,
+squash-only merges and a protected default branch. On a repo that already has merge settings or protection,
 repokit changes only its own fields and required checks, keeps every rule
 another tool or a maintainer added, and records any difference you keep.
 

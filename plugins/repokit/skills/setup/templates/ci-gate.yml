@@ -15,7 +15,7 @@
     runs-on: ubuntu-latest
     steps:
       # Passes only if every job in `needs` but `changes` succeeded, or was
-      # skipped on a pull request `changes` found docs-only. jq judges all
+      # skipped because `changes` found the change docs-only. jq judges all
       # the results in one expression and `-e` turns false into exit 1, so a
       # job added to `needs` is covered with no other edit. Don't rewrite it
       # as a shell loop of `test … || …`: under `bash -e` only the last

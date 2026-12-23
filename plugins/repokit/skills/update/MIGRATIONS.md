@@ -33,6 +33,22 @@ interviews, their wording) does not. Entries are named by plain number
 - **Detect:** how to tell whether a repo already has it.
 - **Apply:** how to bring an existing repo up to it.
 
+## 9: docs-only changes run no checks, on pull requests and pushes
+
+- **Area:** `ci`
+- **Requires:** 2, 3
+- **Detect:** in `.github/workflows/ci.yml`, the `changes` job's `filter` step
+  lists a push's files too (it reads `github.event.before`), and `SKIP` covers
+  the root's Markdown files and LICENSE, but for any a check can fail on.
+- **Apply:** copy the `changes` job's `permissions`, the step's `BEFORE` env
+  and its script from `templates/ci.yml`, keeping the repo's `SKIP`. Then
+  widen `SKIP` with `[^/]+\.md$` and `LICENSE$`, and any other docs the repo
+  has, as setup's §3.2 says: leave a file out only when a check can fail on
+  what it says, not because it is packaged. When one must stay out, list the
+  other root files by name instead of `[^/]+\.md$`. With a gate job, check
+  that it accepts skipped jobs whenever `changes` reports `false`, on a push
+  as well.
+
 ## 8: the *Workflow* section names how to keep the README true
 
 - **Area:** `base`
