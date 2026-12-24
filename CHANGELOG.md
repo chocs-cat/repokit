@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/chocs-cat/repokit/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **update:** move to chocs-cat/repokit and accept stamps from the old address ([#26](https://github.com/chocs-cat/repokit/issues/26)) ([ad83492](https://github.com/chocs-cat/repokit/commit/ad83492abf2e557c10427489561ce9bc67c131ae))
+
 ## [0.7.0](https://github.com/johnfoland/repokit/compare/v0.6.0...v0.7.0) (2026-12-23)
 
 
