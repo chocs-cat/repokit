@@ -1,7 +1,8 @@
 ---
 stamp: 1
 system: repokit
-source: https://github.com/johnfoland/repokit
+source: https://github.com/chocs-cat/repokit
+former_sources: [https://github.com/johnfoland/repokit]
 ---
 
 # repokit migrations
@@ -10,7 +11,7 @@ Each entry is a change to what repokit puts in a repository, which repos set
 up earlier may want too. A repo's stamp, `.agents/repokit.toml`, records the
 highest entry it has been reviewed against (its `level`; the update skill's
 §1), and an update run offers the entries after it. The file and the stamp
-follow the [Stamp convention](https://github.com/johnfoland/stamp-spec).
+follow the [Stamp convention](https://github.com/chocs-cat/stamp-spec).
 `templates/` paths below are in the setup skill's folder
 (`<skill-dir>/../setup/templates/`), and "setup's §N" is a section of its
 `SKILL.md`.
@@ -32,6 +33,20 @@ interviews, their wording) does not. Entries are named by plain number
   **Apply** then covers repos with and without them.
 - **Detect:** how to tell whether a repo already has it.
 - **Apply:** how to bring an existing repo up to it.
+
+## 10: the stamp names repokit's new repository
+
+- **Area:** `base`
+- **Detect:** the stamp's `source` is the front matter's `source`, or the repo
+  has no stamp or only the older one (§1), so the stamp this update writes
+  carries it.
+- **Apply:** repokit moved, and the stamp still names an address from
+  `former_sources`. A repokit from before the move (0.7.0 or older) takes the
+  new address for another system's, and its update skill stops. So first ask
+  the user to update repokit on every machine, and in every agent, that runs
+  it in this repo; if they can't yet, put this entry off. Then change the
+  stamp's `source` to the front matter's. A repo that puts this off or
+  declines it keeps working: a former address is accepted for good.
 
 ## 9: docs-only changes run no checks, on pull requests and pushes
 

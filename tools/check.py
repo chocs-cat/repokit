@@ -19,7 +19,8 @@ run it. It needs only the standard library (Python 3.11+). It checks:
   entries are `## <N>: <title>` headings, newest first, numbered without gaps
   down to 1; and every entry but a baseline 1 has **Detect** and **Apply**
   lines;
-- the stamp template and this repo's own stamp give the same `source`;
+- the stamp template gives the same `source`, and this repo's own stamp gives
+  it or one of MIGRATIONS.md's `former_sources`;
 - a stamp's check matrix (`[repokit.ci]`), where it has one, gives each job
   a known system and `where`, at least one version, and a reason for every
   job past the first;
@@ -118,18 +119,22 @@ def check_ci_matrix(path, errors):
 
 
 def check_migrations(path, plugin_name, errors):
-    """Check MIGRATIONS.md and return its front matter's source."""
+    """Check MIGRATIONS.md and return its front matter's source and former sources."""
     text = path.read_text()
     fields = frontmatter(text)
     if fields is None:
         errors.append(f"{path}: no front matter")
-        return None
+        return None, []
     if fields.get("stamp") != "1":
         errors.append(f"{path}: front matter needs stamp: 1")
     if fields.get("system") != plugin_name:
         errors.append(f"{path}: system {fields.get('system')!r} isn't the plugin's name {plugin_name!r}")
     if not fields.get("source"):
         errors.append(f"{path}: front matter has no source")
+    former = fields.get("former_sources", "[]")
+    if not (former.startswith("[") and former.endswith("]")):
+        errors.append(f"{path}: former_sources isn't a one-line [list]")
+    former_sources = [s.strip().strip("\"'") for s in former.strip("[]").split(",") if s.strip()]
     entries = []
     for line in text.splitlines():
         if line.startswith("## "):
@@ -149,7 +154,7 @@ def check_migrations(path, plugin_name, errors):
         for field in ("Detect", "Apply"):
             if f"- **{field}:**" not in body:
                 errors.append(f"{path}: migration {number} has no **{field}:** line")
-    return fields.get("source")
+    return fields.get("source"), former_sources
 
 
 def check_skills(plugin_dir, plugin_name, errors):
@@ -267,12 +272,13 @@ def check(root):
 
     shared = plugin_dir / "skills" / SHARED_SKILL
     migrations = plugin_dir / "skills" / MIGRATIONS_SKILL / "MIGRATIONS.md"
-    source_url = check_migrations(migrations, name, errors) if migrations.is_file() else None
+    source_url, former = check_migrations(migrations, name, errors) if migrations.is_file() else (None, [])
     if source_url is None:
         errors.append(f"{migrations}: missing, or gives no source")
-    for stamp in (shared / "templates" / f"{name}.toml", root / ".agents" / f"{name}.toml"):
+    template, own = shared / "templates" / f"{name}.toml", root / ".agents" / f"{name}.toml"
+    for stamp, accepted in ((template, [source_url]), (own, [source_url, *former])):
         found = stamp_source(stamp, errors) if stamp.is_file() else None
-        if found != source_url:
+        if found not in accepted:
             errors.append(f"{stamp}: source {found!r} isn't MIGRATIONS.md's {source_url!r}")
     check_ci_matrix(root / ".agents" / f"{name}.toml", errors)
     for variant in LOGOS:

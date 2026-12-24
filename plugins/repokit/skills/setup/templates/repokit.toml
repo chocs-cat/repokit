@@ -2,7 +2,7 @@
 # what changed since. Edit `deferred` or `declined` by hand to change what it
 # offers.
 stamp = 1
-source = "https://github.com/johnfoland/repokit"
+source = "https://github.com/chocs-cat/repokit"
 
 # The highest entry in repokit's MIGRATIONS.md this repo has been reviewed
 # against.
