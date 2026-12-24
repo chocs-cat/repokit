@@ -22,7 +22,7 @@ user** (how to ask), and the sections named below.
 `MIGRATIONS.md` beside this file numbers the changes to what repokit puts in
 a repo (1, 2, …), and each repo records the highest one it was last reviewed
 against as the `level` in its stamp (§1); the current level is the newest
-entry. Both follow the [Stamp convention](https://github.com/johnfoland/stamp-spec).
+entry. Both follow the [Stamp convention](https://github.com/chocs-cat/stamp-spec).
 When you change repokit in a way existing repos should pick up (a template, a
 default, a repository setting, the logo style), add an entry with the next
 number, in the form the file's header gives.
@@ -47,8 +47,12 @@ number, in the form the file's header gives.
 the repo stands against repokit:
 
 - `stamp = 1` and `source`: the stamp's format and repokit's source, as
-  `MIGRATIONS.md`'s front matter gives it. A stamp whose `source` differs
-  belongs to another system of the same name: stop and tell the user.
+  `MIGRATIONS.md`'s front matter gives it. A stamp whose `source` is one of
+  the front matter's `former_sources`, the addresses repokit was published
+  from before, is repokit's too: work from it as from any other, and leave
+  its `source` as it is unless migration 10 is applied. A stamp with any
+  other `source` belongs to another system of the same name: stop and tell
+  the user.
 - `level`: the newest `MIGRATIONS.md` entry the repo has been reviewed
   against. Every change up to it is in the repo, deferred or declined.
 - `deferred`: the entries (by number) at or below `level` that the user put

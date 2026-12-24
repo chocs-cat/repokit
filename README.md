@@ -25,21 +25,21 @@ When repokit changes in a way existing repos should pick up, the change is
 written up as a numbered migration, and the update skill offers each repo the
 ones it hasn't reviewed yet. You can apply, defer or decline each, and
 reopen anything you declined later. The stamp and the migrations file follow
-the [Stamp convention](https://github.com/johnfoland/stamp-spec).
+the [Stamp convention](https://github.com/chocs-cat/stamp-spec).
 
 ## Install
 
 **Claude Code:**
 
 ```
-/plugin marketplace add johnfoland/repokit
+/plugin marketplace add chocs-cat/repokit
 /plugin install repokit@repokit
 ```
 
 **Codex:**
 
 ```
-codex plugin marketplace add johnfoland/repokit
+codex plugin marketplace add chocs-cat/repokit
 codex plugin add repokit@repokit
 ```
 

@@ -48,6 +48,20 @@ class CheckTest(unittest.TestCase):
         stamp.write_text(stamp.read_text().replace("johnfoland/repokit", "someone/else"))
         self.assertTrue(any("isn't MIGRATIONS.md's" in e for e in check.check(root)))
 
+    def test_former_source_passes_in_own_stamp_only(self):
+        root = self.copy()
+        migrations = root / "plugins/repokit/skills/update/MIGRATIONS.md"
+        front = migrations.read_text().split("\n---", 1)[0]
+        source = re.search(r"^source: (.+)$", front, re.MULTILINE).group(1)
+        former = re.search(r"^former_sources: \[([^],]+)", front, re.MULTILINE).group(1)
+        own = root / ".agents/repokit.toml"
+        template = root / "plugins/repokit/skills/setup/templates/repokit.toml"
+        for address in (source, former):
+            own.write_text(re.sub(r'^source = ".*"$', f'source = "{address}"', own.read_text(), flags=re.MULTILINE))
+            self.assertEqual(check.check(root), [])
+        template.write_text(template.read_text().replace(source, former))
+        self.assertTrue(any("isn't MIGRATIONS.md's" in e for e in check.check(root)))
+
     def test_ci_job_without_reason_fails(self):
         root = self.copy()
         stamp = root / ".agents/repokit.toml"

@@ -100,7 +100,7 @@ go-ahead, and verifies what that publishes.
 
 ## Roadmap: GitHub Issues
 
-The roadmap is the issue list on `johnfoland/repokit`. Keep it current:
+The roadmap is the issue list on `chocs-cat/repokit`. Keep it current:
 
 - **File ideas as issues, don't just mention them.** When you or the user
   come up with a feature, a follow-up, a bug, or a loose end you won't handle
