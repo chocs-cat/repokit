@@ -45,7 +45,8 @@ class CheckTest(unittest.TestCase):
     def test_stamp_source_mismatch_fails(self):
         root = self.copy()
         stamp = root / ".agents/repokit.toml"
-        stamp.write_text(stamp.read_text().replace("johnfoland/repokit", "someone/else"))
+        other = 'source = "https://github.com/someone/else"'
+        stamp.write_text(re.sub(r"^source = .*$", other, stamp.read_text(), flags=re.MULTILINE))
         self.assertTrue(any("isn't MIGRATIONS.md's" in e for e in check.check(root)))
 
     def test_former_source_passes_in_own_stamp_only(self):
