@@ -36,32 +36,23 @@ class CheckTest(unittest.TestCase):
         skill.write_text(skill.read_text() + "\nThen run instructions-setup.\n")
         self.assertTrue(any("outside the plugin" in e for e in check.check(root)))
 
-    def test_migration_gap_fails(self):
+    def test_other_system_fails(self):
         root = self.copy()
         path = root / "plugins/repokit/skills/update/MIGRATIONS.md"
-        path.write_text(path.read_text().replace("## 4: ", "## 7: "))
-        self.assertTrue(any("without gaps" in e for e in check.check(root)))
+        path.write_text(path.read_text().replace("system: repokit\n", "system: other\n", 1))
+        self.assertTrue(any("isn't the plugin's name" in e for e in check.check(root)))
 
-    def test_stamp_source_mismatch_fails(self):
+    def test_template_source_mismatch_fails(self):
         root = self.copy()
-        stamp = root / ".agents/repokit.toml"
-        other = 'source = "https://github.com/someone/else"'
-        stamp.write_text(re.sub(r"^source = .*$", other, stamp.read_text(), flags=re.MULTILINE))
-        self.assertTrue(any("isn't MIGRATIONS.md's" in e for e in check.check(root)))
-
-    def test_former_source_passes_in_own_stamp_only(self):
-        root = self.copy()
-        migrations = root / "plugins/repokit/skills/update/MIGRATIONS.md"
-        front = migrations.read_text().split("\n---", 1)[0]
-        source = re.search(r"^source: (.+)$", front, re.MULTILINE).group(1)
-        former = re.search(r"^former_sources: \[([^],]+)", front, re.MULTILINE).group(1)
-        own = root / ".agents/repokit.toml"
         template = root / "plugins/repokit/skills/setup/templates/repokit.toml"
-        for address in (source, former):
-            own.write_text(re.sub(r'^source = ".*"$', f'source = "{address}"', own.read_text(), flags=re.MULTILINE))
-            self.assertEqual(check.check(root), [])
-        template.write_text(template.read_text().replace(source, former))
+        other = 'source = "https://github.com/someone/else"'
+        template.write_text(re.sub(r"^source = .*$", other, template.read_text(), flags=re.MULTILINE))
         self.assertTrue(any("isn't MIGRATIONS.md's" in e for e in check.check(root)))
+
+    def test_missing_own_stamp_fails(self):
+        root = self.copy()
+        (root / ".agents/repokit.toml").unlink()
+        self.assertTrue(any(".agents/repokit.toml" in e for e in check.check(root)))
 
     def test_ci_job_without_reason_fails(self):
         root = self.copy()
