@@ -24,7 +24,9 @@ version.
 ## Commands
 
 - `make check`: everything CI checks. Run it before every push. It needs `uv`.
-- `python3 tools/check.py`: the structural check alone.
+- `python3 tools/check.py`: the structural check alone. `stamp-check`, from
+  `chocs-cat/stamp-spec` at the tag pinned in the Makefile, checks
+  `MIGRATIONS.md` and the stamps against the Stamp convention.
 - `claude plugin test plugins/repokit-band`: the band's tests.
 - `uv run --no-project --with fonttools==4.68.0 python -m unittest tests.test_make_logo`:
   the logo script's tests.

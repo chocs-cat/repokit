@@ -14,16 +14,11 @@ run it. It needs only the standard library (Python 3.11+). It checks:
 - every `repokit:<skill>` a plugin file mentions names a skill that exists;
 - every `templates/`, `scripts/`, `examples/` or `fonts/` path a skill
   mentions exists in the setup skill, which holds the shared files;
-- the update skill's MIGRATIONS.md (the Stamp convention) has front matter
-  giving `stamp: 1`, the plugin's name as `system`, and a `source`; its
-  entries are `## <N>: <title>` headings, newest first, numbered without gaps
-  down to 1; and every entry but a baseline 1 has **Detect** and **Apply**
-  lines;
-- the stamp template gives the same `source`, and this repo's own stamp gives
-  it or one of MIGRATIONS.md's `former_sources`;
-- a stamp's check matrix (`[repokit.ci]`), where it has one, gives each job
-  a known system and `where`, at least one version, and a reason for every
-  job past the first;
+- the update skill's MIGRATIONS.md gives the plugin's name as `system`, and
+  the stamp template gives its `source`;
+- this repo has its own stamp, whose check matrix (`[repokit.ci]`), if any,
+  gives each job a known system and `where`, at least one version, and a
+  reason for every job past the first;
 - the skill's example logo is the repo's own logo, byte for byte;
 - the band's `REPOKIT_LEVEL` (its copy of the latest level, which it compares
   with a repository's stamp) equals the newest entry in MIGRATIONS.md;
@@ -31,7 +26,9 @@ run it. It needs only the standard library (Python 3.11+). It checks:
   path or an email address.
 
 It does not check the skills' prose, nor how either agent loads the plugin:
-`claude plugin validate` covers Claude Code's view of the manifests.
+`claude plugin validate` covers Claude Code's view of the manifests. Nor does
+it check MIGRATIONS.md and the stamps against the Stamp convention:
+`stamp-check`, which `make check` also runs, does.
 """
 
 import json
@@ -84,8 +81,8 @@ def load_json(path, errors):
         return None
 
 
-def stamp_source(path, errors):
-    """The `source` of a stamp, or of the stamp template with its placeholders filled."""
+def template_source(path, errors):
+    """The `source` of the stamp template, with its placeholders filled."""
     try:
         text = path.read_text().replace("<N>", "0").replace("<pieces>", "")
         return tomllib.loads(text).get("source")
@@ -95,11 +92,12 @@ def stamp_source(path, errors):
 
 
 def check_ci_matrix(path, errors):
-    """Check a stamp's [repokit.ci] table, if it has one."""
+    """Check that the stamp is there, and its [repokit.ci] table, if it has one."""
     try:
         ci = tomllib.loads(path.read_text()).get("repokit", {}).get("ci")
-    except (OSError, tomllib.TOMLDecodeError):
-        return  # stamp_source reports an unreadable stamp
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        errors.append(f"{path}: can't read TOML: {e}")
+        return
     if ci is None:
         return
     jobs = ci.get("job") or []
@@ -118,43 +116,17 @@ def check_ci_matrix(path, errors):
             errors.append(f"{where}: a job past the first needs a reason")
 
 
-def check_migrations(path, plugin_name, errors):
-    """Check MIGRATIONS.md and return its front matter's source and former sources."""
-    text = path.read_text()
-    fields = frontmatter(text)
-    if fields is None:
-        errors.append(f"{path}: no front matter")
-        return None, []
-    if fields.get("stamp") != "1":
-        errors.append(f"{path}: front matter needs stamp: 1")
+def check_migrations(path, plugin_name, template, errors):
+    """Check that MIGRATIONS.md is this plugin's, and that the stamp template gives its source."""
+    fields = (frontmatter(path.read_text()) if path.is_file() else None) or {}
+    source = fields.get("source")
+    if not source:
+        errors.append(f"{path}: missing, or gives no source")
     if fields.get("system") != plugin_name:
         errors.append(f"{path}: system {fields.get('system')!r} isn't the plugin's name {plugin_name!r}")
-    if not fields.get("source"):
-        errors.append(f"{path}: front matter has no source")
-    former = fields.get("former_sources", "[]")
-    if not (former.startswith("[") and former.endswith("]")):
-        errors.append(f"{path}: former_sources isn't a one-line [list]")
-    former_sources = [s.strip().strip("\"'") for s in former.strip("[]").split(",") if s.strip()]
-    entries = []
-    for line in text.splitlines():
-        if line.startswith("## "):
-            match = MIGRATION_HEADING.match(line)
-            if not match:
-                errors.append(f"{path}: {line!r} isn't a '## <N>: <title>' heading")
-                continue
-            entries.append([int(match.group(1)), ""])
-        elif entries:
-            entries[-1][1] += line + "\n"
-    numbers = [n for n, _ in entries]
-    if numbers != list(range(len(numbers), 0, -1)):
-        errors.append(f"{path}: entries are {numbers}, not newest first down to 1 without gaps")
-    for number, body in entries:
-        if number == 1 and "- **" not in body:
-            continue
-        for field in ("Detect", "Apply"):
-            if f"- **{field}:**" not in body:
-                errors.append(f"{path}: migration {number} has no **{field}:** line")
-    return fields.get("source"), former_sources
+    found = template_source(template, errors)
+    if found != source:
+        errors.append(f"{template}: source {found!r} isn't MIGRATIONS.md's {source!r}")
 
 
 def check_skills(plugin_dir, plugin_name, errors):
@@ -272,14 +244,7 @@ def check(root):
 
     shared = plugin_dir / "skills" / SHARED_SKILL
     migrations = plugin_dir / "skills" / MIGRATIONS_SKILL / "MIGRATIONS.md"
-    source_url, former = check_migrations(migrations, name, errors) if migrations.is_file() else (None, [])
-    if source_url is None:
-        errors.append(f"{migrations}: missing, or gives no source")
-    template, own = shared / "templates" / f"{name}.toml", root / ".agents" / f"{name}.toml"
-    for stamp, accepted in ((template, [source_url]), (own, [source_url, *former])):
-        found = stamp_source(stamp, errors) if stamp.is_file() else None
-        if found not in accepted:
-            errors.append(f"{stamp}: source {found!r} isn't MIGRATIONS.md's {source_url!r}")
+    check_migrations(migrations, name, shared / "templates" / f"{name}.toml", errors)
     check_ci_matrix(root / ".agents" / f"{name}.toml", errors)
     for variant in LOGOS:
         example = shared / "examples" / f"{name}-{variant}.svg"

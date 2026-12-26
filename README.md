@@ -137,11 +137,12 @@ installed one, so a logo never silently changes typeface.
 make check
 ```
 
-runs everything CI runs: `tools/check.py` (the plugin's structure, the
-migrations file, the paths the skills mention, and that no shipped file
-names an outside skill or holds a personal path), ruff, the unit tests, and
-`claude plugin validate` when `claude` is on your PATH. It needs `uv` and
-Python 3.11 or newer.
+runs everything CI runs: `tools/check.py` (the plugin's structure, the paths
+the skills mention, and that no shipped file names an outside skill or holds
+a personal path), [`stamp-check`](https://github.com/chocs-cat/stamp-spec)
+(the migrations file and the stamps), ruff, the unit tests, and, when
+`claude` is on your PATH, `claude plugin validate` and the band's tests. It
+needs `uv` and Python 3.11 or newer.
 
 ## License
 
