@@ -23,7 +23,8 @@ version.
 
 ## Commands
 
-- `make check`: everything CI checks. Run it before every push. It needs `uv`.
+- `make check`: everything CI checks. Run it on the finished change, before
+  the pull request is marked ready. It needs `uv`.
 - `python3 tools/check.py`: the structural check alone. `stamp-check`, from
   `chocs-cat/stamp-spec` at the tag pinned in the Makefile, checks
   `MIGRATIONS.md` and the stamps against the Stamp convention.
@@ -201,7 +202,11 @@ the code site and in the doc that carries the rule.
   squash-merge here.
 - **Release branch:** same as the integration branch.
 - **Gate:** the command AGENTS.md's *Commands* section gives for running
-  every check. It passes before every unit commit and push.
+  every check. It runs when this file says checks run. Where nothing here
+  says, it passes once on the finished change, before the pull request is
+  marked ready; each earlier unit commit needs the tests related to it and the
+  linters; and a change to docs or instructions only needs neither, unless a
+  check reads those files.
 - **Gate budget:** 1 minute. A change that pushes the gate past it makes its
   tests cheaper first.
 - **Risky changes:** stored data, job handling, anything that could interrupt
